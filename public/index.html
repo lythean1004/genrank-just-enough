@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>딱 그만큼만 · AI 인용 제목 교정기</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="logic.js"></script>
+  <script defer src="demo.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2h1"/></symbol>
+ <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4M13 21h8"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1"/></symbol>
+</svg>
+<header class="wrap mast">
+ <div class="logo"><img src="mark.svg" width="36" height="36" alt=""><h1>딱 그만큼만</h1><span>AI 인용 제목 교정기</span></div>
+ <div class="tools"><span id="mode">준비 중</span><button id="about"><svg><use href="#help"/></svg>사용법</button></div>
+</header>
+<main class="wrap">
+ <form id="settings" autocomplete="off">
+   <label>질문 주제<select id="question"></select></label>
+   <label>확인할 이름<select id="target"></select></label>
+   <label>측정 주<select id="week"></select></label>
+   <div class="switches"><button type="button" id="case" hidden>12.13 측정 열기</button><button type="button" id="example">예시 열기</button></div>
+ </form>
+ <div id="notice" role="alert" hidden><span></span><button id="retry">다시 시도</button></div>
+ <div id="board" hidden>
+   <section class="paper">
+    <div class="kicker"><span><svg><use href="#pen"/></svg>검토할 제목</span><span id="verdict"></span></div>
+    <h2 id="draft"><span id="subject"></span> <span id="marked">모두<svg viewBox="0 0 112 68" preserveAspectRatio="none" aria-hidden="true"><path d="M94 10C66-4 16 4 6 31S48 68 82 59s33-46-9-49" /></svg></span> <span id="object"></span></h2>
+    <div class="checks" role="group" aria-label="세는 기준">
+     <button data-m="first" aria-pressed="true">첫 언급<span></span><small></small></button>
+     <button data-m="any" aria-pressed="false">언급<span></span><small></small></button>
+     <button data-m="cite" aria-pressed="false">사이트 인용<span></span><small></small></button>
+    </div>
+    <div id="domains" hidden>
+     <label>인용 사이트<select id="domain"></select></label>
+     <label><input type="checkbox" id="within">선택한 이름을 언급한 답변만 보기</label>
+     <p>인용은 답변 전체에 해당합니다. 해당 사이트가 특정 이름을 지지한다는 뜻은 아닙니다.</p>
+    </div>
+    <div class="proof" aria-live="polite">
+      <div class="kicker"><span>교정한 문장</span></div>
+      <h3 id="sentence"></h3><p id="detail"></p>
+    </div>
+    <div class="actions">
+      <button id="copyText"><svg><use href="#copy"/></svg>문장과 근거 복사</button>
+      <button id="card"><svg><use href="#save"/></svg>근거 카드 저장</button>
+    </div>
+   </section>
+   <aside>
+    <div class="aside-top"><h2>AI별 근거</h2><small id="stamp"></small></div>
+    <p id="original"></p>
+    <div id="evidence"></div>
+    <div id="note"></div>
+   </aside>
+ </div>
+ <div class="meta"><span id="dataNote"></span><a id="source" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">출처: GenRank.com ↗</a></div>
+ <div id="toast" role="status" hidden></div>
+</main>
+<dialog id="guide">
+ <button class="close" aria-label="닫기">×</button>
+ <h2>제목에서 ‘모두’를 쓸 수 있을까?</h2>
+ <p>주제와 이름을 고른 뒤 세는 기준을 바꿔 보세요. 각 답변에서 이름이 나온 순번과 인용한 사이트를 비교합니다.</p>
+ <dl>
+  <dt>첫 언급과 언급</dt><dd>첫 언급은 첫 순번에 이름이 하나일 때만 읽습니다. 언급은 위치와 무관하게 같은 답변에서 한 번만 셉니다. 4주 종합 순위와는 기준이 다릅니다.</dd>
+  <dt>사이트 인용</dt><dd>같은 도메인을 여러 번 인용해도 한 번만 셉니다. ‘언급한 답변만 보기’를 켜면 선택한 이름과 사이트가 한 답변에 함께 나온 경우를 셉니다.</dd>
+  <dt>확인 불가</dt><dd>빈 응답, 중복, 측정 주 불일치, 판독이 어려운 기록은 따로 표시합니다. 모든 답변에서 조건이 확인돼야 ‘모두’를 쓸 수 있습니다.</dd>
+ </dl>
+ <p>예시 모드는 가상의 이름과 숫자로 연습합니다. 실제 결과는 서버에서 API를 연결하면 열립니다.</p>
+</dialog>
+<dialog id="preview"><button class="close" aria-label="닫기">×</button><h2>근거 카드</h2><img alt="교정문과 출처가 담긴 카드"><a download="교정문.png">PNG 다운로드</a></dialog>
+<dialog id="manual"><button class="close" aria-label="닫기">×</button><h2>직접 복사하기</h2><textarea aria-label="문장과 근거" rows="10" readonly></textarea></dialog>
+</body>
+</html>

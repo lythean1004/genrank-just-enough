@@ -1,0 +1,12 @@
+{
+  "name": "genrank-just-enough",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local server.mjs",
+    "test": "node --test"
+  }
+}
