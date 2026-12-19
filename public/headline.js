@@ -3,9 +3,18 @@
 const Headline = (() => {
   const clean = s => s.normalize('NFC').replace(/\s+/g, ' ').trim()
   const quotes = ['‘’','“”','""',"''",'「」','『』']
-  const amount = /모두|전부|전원|과반수?|\d{1,3}\s*(?:곳|개)/
-  const counting = /^(?:생성형\s*)?(?:AI|인공지능)(?:\s*(?:모델|서비스))?(?:가|는|에서)?\s*(?:총\s*)?(?:(\d{1,3})\s*(?:곳|개)\s*(중에서|중|가운데|에서)?\s*)?(모두|전부|전원|과반수?|\d{1,3}\s*(?:곳|개))(?:이|가|에서|는|은)?$/iu
-  const inverted = /^(모든|전체|과반수?|(?:\d{1,3})\s*개)(?:의)?\s*(?:AI|인공지능)(?:\s*(?:모델|서비스))?(?:이|가|에서|는|은)?$/iu
+  const korean = ['한','두','세','네','다섯','여섯','일곱','여덟','아홉','열']
+  const num = '(?:\\d{1,3}|' + korean.join('|') + ')'
+  const amount = new RegExp('모두|전부|전원|과반수?|' + num + '\\s*(?:곳|개)')
+  const ai = '(?:생성형\\s*)?(?:AI|인공지능)(?:\\s*(?:모델|서비스))?'
+  const tail = '(?:이|가|에서|는|은)?$'
+  const counting = new RegExp('^' + ai + '(?:가|는|에서)?\\s*(?:총\\s*)?(?:(' + num +
+    ')\\s*(?:곳|개)\\s*(중에서|중|가운데|에서)?\\s*)?(' + amount.source + ')' + tail,'iu')
+  const inverted = new RegExp('^(모든|전체|과반수?|' + num + '\\s*개)(?:의)?\\s*' + ai + tail,'iu')
+  function number(raw) {
+    const token = raw.replace(/\s*(?:곳|개)$/,'')
+    return korean.includes(token) ? korean.indexOf(token)+1 : Number(token)
+  }
   const ending = /(?:(가장\s*먼저|맨\s*먼저|첫\s*번째로?|첫|최초로|먼저)\s*)?(언급|인용)(?:했다|한다|합니다|했습니다|해|함|하다)?$/u
   function parse(input, catalog, total) {
     const text = clean(input)
@@ -40,11 +49,12 @@ const Headline = (() => {
         const inverse = !m && phrase.match(inverted)
         if (!m && !inverse) continue
         const raw = m ? m[3] : inverse[1]
-        const exact = /^\d/.test(raw)
-        if (m?.[1] && +m[1] !== total) return {error:'이 질문의 전체 AI는 ' + total + '곳입니다. 제목의 전체 수를 확인하세요.'}
+        const value = number(raw)
+        const exact = Number.isInteger(value)
+        if (m?.[1] && number(m[1]) !== total) return {error:'이 질문의 전체 AI는 ' + total + '곳입니다. 제목의 전체 수를 확인하세요.'}
         if (m?.[1] && !m[2] && exact) return {error:'두 숫자 사이에 ‘중’을 넣어 전체와 일치한 수를 구분하세요.'}
-        if (exact && parseInt(raw,10) > total) return {error:'이 질문에서는 최대 ' + total + '곳까지 검토할 수 있습니다.'}
-        const choice = exact ? String(parseInt(raw,10)) : raw.startsWith('과반') ? 'majority' : 'all'
+        if (exact && value > total) return {error:'이 질문에서는 최대 ' + total + '곳까지 검토할 수 있습니다.'}
+        const choice = exact ? String(value) : raw.startsWith('과반') ? 'majority' : 'all'
         const offset = left ? phrase.lastIndexOf(raw) : text.lastIndexOf(raw)
         if (offset < 0 || text.slice(offset,offset+raw.length) !== raw) continue
         matches.push({mode,choice,id:item.id,domain:item.domain,text,raw,offset})

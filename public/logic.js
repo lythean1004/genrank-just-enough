@@ -136,7 +136,7 @@ const Proof = (() => {
     return { title: '판정 근거', message }
   }
 
-  function compose(data, target, domain, mode, evaluation, choice = 'all') {
+  function compose(data, target, domain, mode, evaluation, choice = 'all', format = 'body') {
     const { result: t, stats, joint } = evaluation
     const topic = mode === 'cite' ? domain : target
     const verb = {first:'첫 언급', any:'언급', cite:'인용'}[mode]
@@ -166,6 +166,13 @@ const Proof = (() => {
     else if (t.yes === 0) sentence = '판독한 AI ' + t.valid + '곳의 답변에 ' + object + ' ' + verb + '은 없었다.'
     else if (marker) sentence = who + (t.state === 'all' ? ' ' : '이 ') + object + marker + ' ' + action + '.'
     else sentence = who + '의 답변에 ' + object + (mode === 'first' ? ' 이름이 가장 먼저 나왔다.' : ' 이름이 나왔다.')
+    if (format === 'title' && t.valid) {
+      const headlineScope = joint ? (t.unknown ? '‘' + target + '’ 언급 답변 중 인용을 판독한 ' : context + ' ') : ''
+      const lead = joint ? headlineScope + count : who
+      sentence = lead + ', ' + object + ' ' + verb
+    }
+    const alternative = mode === 'first' && claim.status === 'reject' && claim.threshold > 0 &&
+      judge(stats.any,claim.key).status === 'accept' ? '‘' + claim.label + '’은 순서와 관계없이 언급한 수와 맞습니다.' : ''
     const source = data.demo ? '가상 예시 · 실제 측정 결과 아님' : '출처: GenRank.com'
     const link = data.demo ? '' : 'https://www.genrank.com/ko-kr/q/' + data.slug
     const detail = '전체 AI ' + data.rows.length + '곳 · ' + (joint ? '언급 확인 ' + t.total + '개 · 언급 미상 ' + stats.any.unknown + '개 · ' : '') +
@@ -180,7 +187,7 @@ const Proof = (() => {
       '첫 언급 ' + countText(stats.first) + '   ·   언급 ' + countText(stats.any)
     const lines = [source, date, '질문  ' + data.question, sentence, comparison, detail, decision, rationale, caution, link].filter(Boolean)
     return { subject, object, verb, sentence, detail, source, link, caution, date, question: data.question,
-      claim, decision, proof, rationale, comparison, text: lines.join('\n') }
+      claim, decision, proof, rationale, comparison, alternative, text: lines.join('\n') }
   }
   return { catalog, check, tally, evaluate, judge, selectionFor, compose }
 })()

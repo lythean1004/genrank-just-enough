@@ -7,6 +7,7 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="logic.js"></script>
+  <script defer src="compare.js"></script>
   <script defer src="headline.js"></script>
   <script defer src="demo.js"></script>
   <script defer src="card.js"></script>
@@ -19,24 +20,27 @@
  <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4M13 21h8"/></symbol>
  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1"/></symbol>
  <symbol id="switch" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
- <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+ <symbol id="trend" viewBox="0 0 24 24"><path d="M3 4v16h18M7 14l4-5 4 3 6-8M16 4h5v5"/></symbol>
  <symbol id="evidenceIcon" viewBox="0 0 24 24"><path d="M3 5h18M3 12h8M3 19h7"/><circle cx="17" cy="15" r="4"/><path d="m20 18 3 3"/></symbol>
  <symbol id="turn" viewBox="0 0 24 24"><path d="M5 4v8q0 4 4 4h11m-5-5 5 5-5 5"/></symbol>
- <symbol id="arrowDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
  <symbol id="date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5M17 3v5M3 11h18M8 16h3"/></symbol>
  <symbol id="bubble" viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3zM8 8h8m-8 4h5"/></symbol>
  <symbol id="inspect" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
 </svg>
 <header class="mast"><div class="wrap">
  <div class="logo"><img src="mark.svg" width="35" height="35" alt=""><h1>딱 그만큼만</h1><span>AI 인용 제목 교정기</span></div>
- <div class="tools"><span id="mode">준비 중</span><button id="about" aria-label="사용법"><svg><use href="#help"/></svg><span>사용법</span></button></div>
+ <div class="tools">
+   <span id="mode">준비 중</span>
+   <button type="button" id="example"><svg><use href="#switch"/></svg><span>예시 보기</span></button>
+   <button id="about" aria-label="사용법"><svg><use href="#help"/></svg><span>사용법</span></button>
+ </div>
 </div></header>
 <main class="wrap">
  <div id="settings" role="group" aria-label="측정 조건">
    <label><svg><use href="#bubble"/></svg>질문 주제<select id="question"></select></label>
    <label><svg><use href="#inspect"/></svg>확인할 이름<select id="target"></select></label>
    <label><svg><use href="#date"/></svg>측정 주<select id="week"></select></label>
-   <div class="switches"><button type="button" id="example"><svg><use href="#switch"/></svg><span>예시 열기</span></button></div>
+   <button id="compareWeeks" disabled aria-haspopup="dialog"><svg><use href="#trend"/></svg><span>이전 주 비교</span></button>
  </div>
  <div id="notice" role="alert" hidden><span></span><button id="retry">다시 시도</button></div>
  <p id="changeNote" role="status" hidden></p>
@@ -63,13 +67,23 @@
      <label><input type="checkbox" id="within">선택한 이름을 언급한 답변만 보기</label>
      <p>같은 답변에 인용된 사이트가 이 이름을 뒷받침하는지는 알 수 없습니다.</p>
     </div>
-    <div class="proof" aria-live="polite">
-      <div class="kicker"><div class="caption"><svg><use href="#turn"/></svg>교정한 문장</div><small id="limit"></small></div>
-      <h3 id="sentence"></h3>
-      <p id="detail"></p>
+    <div id="alternative" hidden><span></span><button id="toMention">언급으로 검토</button></div>
+    <div class="proof">
+      <div class="kicker">
+        <div class="caption"><svg><use href="#turn"/></svg>교정안</div>
+        <div class="formats" role="group" aria-label="교정안 형식">
+          <button data-format="title" aria-pressed="true">제목</button>
+          <button data-format="body" aria-pressed="false">본문</button>
+        </div>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+       <h3 id="sentence"></h3>
+       <small id="limit"></small>
+       <p id="detail"></p>
+      </div>
     </div>
     <div class="actions">
-      <button id="copyText"><svg><use href="#copy"/></svg>문장과 근거 복사</button>
+      <button id="copyText"><svg><use href="#copy"/></svg><span>제목과 근거 복사</span></button>
       <button id="card"><svg><use href="#save"/></svg>근거 카드 저장</button>
     </div>
    </section>
@@ -86,6 +100,23 @@
  <button type="button" id="case" hidden>12월 13일 축제 사례 열기</button></footer>
  <div id="toast" role="status" hidden></div>
 </main>
+<dialog id="weekly" aria-labelledby="weeklyTitle">
+ <div class="previewTop"><h2 id="weeklyTitle">측정 주 비교</h2><button class="close" aria-label="닫기">×</button></div>
+ <div class="questionInfo"><p id="weekContext"></p><a id="weekSource" target="_blank" rel="noopener" hidden></a></div>
+ <div id="weekProgress" role="status"></div>
+ <button id="retryCompare" hidden>다시 조회</button>
+ <div id="weekBody" hidden>
+   <p id="weekScope"></p>
+   <div id="periods"></div>
+   <p id="weekSummary" role="status"></p>
+   <div id="weekRows" role="table" aria-label="주별 AI 응답 비교"></div>
+   <p id="weekHint"></p>
+   <div class="weekActions">
+    <button id="copyWeek"><svg><use href="#copy"/></svg><span>비교 결과 복사</span></button>
+    <button id="weekCard"><svg><use href="#save"/></svg>비교 카드 저장</button>
+   </div>
+ </div>
+</dialog>
 <dialog id="editor" aria-labelledby="editorTitle">
  <button class="close" aria-label="닫기">×</button>
  <h2 id="editorTitle">내 제목 검토하기</h2>
@@ -106,6 +137,8 @@
  <dl>
   <dt>제목을 직접 입력하거나 수량을 바꾸세요</dt><dd>주제와 주를 고르고 ‘제목 직접 입력’을 누르세요. 한 문장에서 한 이름의 첫 언급·언급 또는 한 도메인의 인용만 검토합니다. ‘추천 1위’나 부정문은 지원하지 않습니다. 화면의 수량을 눌러 ‘모두’, ‘과반’, 정확한 숫자도 비교할 수 있습니다.</dd>
   <dt>첫 언급과 언급은 다릅니다</dt><dd>처음 나온 이름이 하나일 때만 첫 언급을 판단합니다. 언급은 순서와 무관하게 답변당 한 번만 셉니다. AI별 근거에서 행을 누르면 순번과 인용처가 열립니다.</dd>
+  <dt>교정한 제목이나 본문을 가져가세요</dt><dd>교정안에서 제목과 본문을 고르면 복사문과 카드도 같은 형식으로 바뀝니다. ‘첫 언급’ 수가 틀려도 ‘언급’ 수가 맞으면 그 기준으로 다시 검토할 수 있습니다.</dd>
+  <dt>이전 측정과 비교하세요</dt><dd>측정 주 옆의 비교 버튼을 누르면 같은 질문과 수량을 이전 완료 주에도 적용합니다. 주별 판정은 각각 계산하고, 변화는 두 주 모두 판독한 같은 AI끼리만 셉니다. 해당 주가 없으면 비교 버튼이 비활성화됩니다.</dd>
   <dt>도메인 인용을 따로 확인하세요</dt><dd>사이트 인용에서 이름을 언급한 답변만 선택할 수 있습니다. 같은 답변에서 이름과 사이트가 함께 나와도 둘 사이의 관계를 단정할 수 없습니다.</dd>
   <dt>확인 불가는 따로 셉니다</dt><dd>분수의 분모는 판독한 수입니다. 빗금과 물음표는 확인 불가입니다. 6곳 중 3곳이 일치하고 1곳을 읽지 못했다면 가능한 수는 3~4곳이어서 과반 판단을 보류합니다.</dd>
  </dl>

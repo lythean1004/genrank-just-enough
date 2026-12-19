@@ -9,6 +9,7 @@ const assets = new Map([
   ['/demo.js','text/javascript'], ['/logic.js','text/javascript'], ['/app.js','text/javascript'],
   ['/card.js','text/javascript'],
   ['/headline.js','text/javascript'],
+  ['/compare.js','text/javascript'],
   ['/mark.svg','image/svg+xml'],
 ])
 const problem = (status, message, retry = 0) => Object.assign(new Error(message), { status, retry, safe: true })

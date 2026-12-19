@@ -1,6 +1,6 @@
 'use strict'
 const $ = id => document.getElementById(id)
-const state = { mode: 'first', live: null, data: null, catalog: null, report: null, selection: null, seq: 0 }
+const state = { mode: 'first', format:'title', live: null, data: null, catalog: null, report: null, selection: null, seq: 0 }
 const metricButtons = [...document.querySelectorAll('[data-m]')]
 
 function fill(select, items) {
@@ -68,7 +68,20 @@ function renderEvidence(review, report, domain, within, id) {
     return item
   }))
   $('note').dataset.state = report.claim.status
-  $('note').replaceChildren(textElement('b', proof.title), textElement('p', proof.message))
+  const heading = textElement('div','','kicker')
+  heading.append(textElement('b', proof.title))
+  if (proof.row) {
+    const show = textElement('button','해당 AI 보기')
+    show.onclick = () => {
+      const item = [...$('evidence').children].find(el=>el.dataset.model === proof.row.model)
+      if (!item) return
+      item.open = true
+      item.querySelector('summary').focus({preventScroll:true})
+      item.scrollIntoView({block:'center'})
+    }
+    heading.append(show)
+  }
+  $('note').replaceChildren(heading, textElement('p', proof.message))
 }
 
 function refresh(choice = $('claim').value || 'all', messages = [], entered = null) {
@@ -79,7 +92,7 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   const within = $('within').checked
   const review = Proof.evaluate(data, id, domain, mode, within)
   const { result: t, rows, joint } = review
-  const report = Proof.compose(data, target, domain, mode, review, choice)
+  const report = Proof.compose(data, target, domain, mode, review, choice, state.format)
   const {claim} = report
   state.entered = entered
   const unit = joint ? '개' : '곳'
@@ -128,6 +141,9 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   $('draft').dataset.state = claim.status
   $('verdict').textContent = claim.verdict
   $('verdict').dataset.state = claim.status
+  $('alternative').hidden = !report.alternative
+  $('alternative').querySelector('span').textContent = report.alternative
+  $('copyText').querySelector('span').textContent = state.format === 'title' ? '제목과 근거 복사' : '본문과 근거 복사'
   $('limit').textContent = [claim.rule, t.unknown && t.valid ? '가능한 수 ' + claim.range : ''].filter(Boolean).join(' · ')
   const match = report.sentence.match(/\d+(?:개|곳) 모두|중 (\d+(?:개|곳))/)
   if (match) {
@@ -139,6 +155,12 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   $('copyText').disabled = $('card').disabled = !t.valid
   $('original').textContent = '“' + data.question + '”'
   $('stamp').textContent = report.date
+  const previousWeek = WeekReview.previous((data.demo ? mockEditions : state.live).dates, data.week)
+  state.previousWeek = previousWeek
+  $('compareWeeks').disabled = !previousWeek
+  const gap = Date.parse(data.week) - Date.parse(previousWeek)
+  $('compareWeeks').querySelector('span').textContent = !previousWeek ? '이전 측정 없음' :
+    gap === 7 * 86400000 ? '이전 주 비교' : '이전 측정 비교'
   renderEvidence(review, report, domain, within, id)
   $('dataNote').textContent = data.demo ? '가상 예시로 연습 중입니다. 실제 서비스의 측정값과 무관합니다.' : '측정 주 ' + data.week + ' · 한국어 전국 질문 · 한 주 단위 자체 집계'
   $('source').hidden = !report.link
@@ -150,6 +172,8 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
 }
 function lock(message, error = false) {
   state.data = state.report = null
+  state.older = state.previousWeek = null
+  $('compareWeeks').disabled = true
   state.originalInput = state.entered = null
   $('inputTitle').value = ''
   $('examples').replaceChildren()
@@ -185,16 +209,19 @@ function changeSource(demo) {
   fill($('week'), config.dates.map(w => [w, w.replaceAll('-','. ')]))
   $('mode').textContent = demo ? '가상 예시' : '실측 데이터'
   $('mode').dataset.demo = String(demo)
-  $('example').querySelector('span').textContent = demo ? state.live || state.disconnected ? '실측 열기' : '예시 초기화' : '가상 예시 열기'
+  $('example').querySelector('span').textContent = demo ? state.live || state.disconnected ? '실측 보기' : '예시 초기화' : '예시 보기'
   return loadEdition()
+}
+function fetchEdition(demo, slug, week) {
+  return demo ? mockEditions.edition(slug, week) :
+    get('/api/edition?' + new URLSearchParams({ slug, week }))
 }
 async function loadEdition() {
   const seq = ++state.seq
   const slug = $('question').value, week = $('week').value
   lock('측정 결과를 불러오는 중입니다.')
   try {
-    const data = state.demo ? mockEditions.edition(slug, week) :
-      await get('/api/edition?' + new URLSearchParams({ slug, week }))
+    const data = await fetchEdition(state.demo,slug,week)
     if (seq !== state.seq) return
     const catalog = Proof.catalog(data)
     if (!catalog.items.length && !catalog.domains.length) throw new Error('이 주에는 판독할 이름과 사이트가 없습니다.')
@@ -242,10 +269,22 @@ $('case').onclick = () => {
 $('retry').onclick = () => state.live ? loadEdition() : init()
 $('question').onchange = $('week').onchange = loadEdition
 $('target').onchange = $('domain').onchange = $('within').onchange = $('claim').onchange = () => refresh()
-metricButtons.forEach(b => b.onclick = () => {
-  if (state.mode === b.dataset.m) return
-  state.mode = b.dataset.m
+function selectMetric(mode) {
+  if (state.mode === mode) return
+  state.mode = mode
   refresh()
+}
+metricButtons.forEach(b => b.onclick = () => selectMetric(b.dataset.m))
+$('toMention').onclick = () => {
+  selectMetric('any')
+  metricButtons.find(b=>b.dataset.m === 'any').focus({preventScroll:true})
+}
+const formats = [...document.querySelectorAll('[data-format]')]
+formats.forEach(button => button.onclick = () => {
+  if (state.format === button.dataset.format) return
+  state.format = button.dataset.format
+  for (const b of formats) b.setAttribute('aria-pressed', String(b === button))
+  refresh(state.selection.choice, [], state.entered)
 })
 $('about').onclick = () => $('guide').showModal()
 function clearInputError() {
@@ -303,22 +342,101 @@ function restoreTitle() {
 $('restore').onclick = restoreTitle
 document.querySelectorAll('.close').forEach(b => b.onclick = () => b.closest('dialog').close())
 
-let feedback
-$('copyText').onclick = async () => {
-  const { text } = state.report
+async function copyOrSelect(text) {
   try {
     await navigator.clipboard.writeText(text)
-    $('toast').textContent = '교정문과 근거를 복사했습니다.'
-    $('toast').hidden = false
-    clearTimeout(feedback)
-    feedback = setTimeout(() => $('toast').hidden = true, 2300)
+    return true
   } catch {
     const area = $('manual').querySelector('textarea')
     area.value = text
     $('manual').showModal()
     area.select()
+    return false
   }
 }
+let feedback
+$('copyText').onclick = async () => {
+  const report = state.report
+  if (!await copyOrSelect(report.text) || report !== state.report) return
+  $('toast').textContent = '교정안과 근거를 복사했습니다.'
+  $('toast').hidden = false
+  clearTimeout(feedback)
+  feedback = setTimeout(() => $('toast').hidden = true, 2300)
+}
+
+function renderComparison(result) {
+  const {scope,weeks,rows,summary,hint,alias,source,link,caution} = result
+  $('weekScope').textContent = scope
+  $('periods').replaceChildren(...weeks.map(w => {
+    const item = textElement('div','','period')
+    const verdict = textElement('b',w.claim.verdict)
+    verdict.dataset.state = w.claim.status
+    item.append(textElement('time',w.date), textElement('strong',w.count), verdict, textElement('small',w.detail))
+    return item
+  }))
+  $('weekSummary').replaceChildren()
+  if (result.insight) $('weekSummary').append(textElement('strong',result.insight))
+  $('weekSummary').append(textElement('span',summary))
+  function rowOf(cells, header = false) {
+    const row = textElement('div','','weekRow')
+    row.setAttribute('role','row')
+    cells.forEach((cell,i) => {
+      cell.setAttribute('role',header ? 'columnheader' : i === 0 ? 'rowheader' : 'cell')
+      row.append(cell)
+    })
+    return row
+  }
+  const labels = ['AI 서비스', ...weeks.map(w=>w.date.slice(5,10).replace('-','. '))]
+  const header = rowOf(labels.map(l=>textElement('span',l)),true)
+  $('weekRows').replaceChildren(header, ...rows.map(row => {
+    const cells = [row.from,row.to].map(cell => {
+      const label = cell.value === true ? '✓ ' + cell.label : cell.label
+      return textElement('span',label,cell.value === true ? 'positive' : cell.value === false ? '' : 'unread')
+    })
+    const service = textElement('strong',row.name)
+    if (row.changed) service.append(textElement('small','변경'))
+    return rowOf([service,...cells])
+  }))
+  $('weekHint').textContent = [hint,alias,caution].filter(Boolean).join(' ')
+  $('weekSource').hidden = !link
+  $('weekSource').textContent = source + (link ? ' ↗' : '')
+  if (link) $('weekSource').href = link
+  else $('weekSource').removeAttribute('href')
+  const copy = $('copyWeek')
+  copy.querySelector('span').textContent = '비교 결과 복사'
+  copy.onclick = async () => {
+    if (await copyOrSelect(result.text)) copy.querySelector('span').textContent = '복사 완료'
+  }
+  $('weekCard').onclick = () => showCard(result,$('weekCard'))
+  $('weekBody').hidden = false
+  $('weekProgress').hidden = true
+}
+async function compareWeeks() {
+  const {data,previousWeek} = state
+  if (!data || !previousWeek) return
+  const dialog = $('weekly')
+  $('weekSource').hidden = true
+  $('weekContext').textContent = (data.demo ? '가상 예시 · ' : '') + '“' + data.question + '”'
+  $('weekBody').hidden = $('retryCompare').hidden = true
+  $('weekProgress').hidden = false
+  $('weekProgress').textContent = previousWeek + ' 측정 결과를 불러오는 중입니다.'
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = 0
+  try {
+    const older = state.older || await fetchEdition(data.demo,data.slug,previousWeek)
+    if (state.data !== data || !dialog.open) return
+    if (older.week !== previousWeek) throw new Error('요청한 주와 응답의 날짜가 다릅니다.')
+    state.older = older
+    const result = WeekReview.compare(older,data,state.selection)
+    if (result.error) $('weekProgress').textContent = result.error
+    else renderComparison(result)
+  } catch (error) {
+    if (state.data !== data || !dialog.open) return
+    $('weekProgress').textContent = error.message + ' 현재 주의 교정안은 그대로 유지됩니다.'
+    $('retryCompare').hidden = false
+  }
+}
+$('compareWeeks').onclick = $('retryCompare').onclick = compareWeeks
 let previewUrl
 $('preview').onclose = () => {
   if (previewUrl) URL.revokeObjectURL(previewUrl)
@@ -326,21 +444,24 @@ $('preview').onclose = () => {
   $('preview').querySelector('img').removeAttribute('src')
   $('preview').querySelector('a').removeAttribute('href')
 }
-$('card').onclick = async () => {
+$('card').onclick = () => showCard(state.report,$('card'))
+async function showCard(report,button) {
   const dialog = $('preview'), img = dialog.querySelector('img'), download = dialog.querySelector('a')
-  const report = state.report
-  const area = dialog.querySelector('textarea')
-  area.value = report.text
-  area.onfocus = () => area.select()
+  const current = state.report
   let blob
-  $('card').disabled = true
+  button.disabled = true
   try {
     blob = await ProofCard.render(report)
   } catch {
     // Text remains available when the device cannot allocate the canvas.
   }
-  if (state.report !== report) return
-  $('card').disabled = false
+  if (current !== state.report && !report.weeks) return
+  button.disabled = false
+  if (current !== state.report || (report.weeks && !$('weekly').open)) return
+  $('cardTitle').textContent = report.weeks ? '비교 카드' : '근거 카드'
+  const area = dialog.querySelector('textarea')
+  area.value = report.text
+  area.onfocus = () => area.select()
   img.hidden = download.hidden = $('saveTip').hidden = !blob
   $('imageError').hidden = Boolean(blob)
   dialog.querySelector('details').open = !blob
@@ -348,7 +469,8 @@ $('card').onclick = async () => {
     previewUrl = URL.createObjectURL(blob)
     img.src = download.href = previewUrl
     img.alt = report.text
-    download.download = (state.data.demo ? '예시-' : '') + '교정문-' + state.data.week + '-' + report.verb + '.png'
+    const label = report.weeks ? '주간비교-' : state.format === 'title' ? '제목-' : '본문-'
+    download.download = (state.data.demo ? '예시-' : '') + label + state.data.week + '-' + current.verb + '.png'
   }
   dialog.showModal()
   dialog.scrollTop = 0

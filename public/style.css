@@ -32,16 +32,19 @@ svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-lineca
 label{color:var(--muted);font-size:13px;font-weight:700;min-width:0;display:block}
 label svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
 select{width:100%;display:block;min-width:0;height:46px;padding:0 36px 0 14px;margin-top:6px;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'%3E%3Cpath fill='none' stroke='%23304256' stroke-width='1.7' stroke-linecap='round' d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center;border:1px solid #c8d0d9;border-radius:9px;text-overflow:ellipsis;color:var(--ink);font-size:var(--controls);font-weight:650}
-#example{border:1px solid #c8d0d9;border-radius:9px;height:46px;width:100%;color:#405067;font-size:14px;padding:0 17px}
+#example{color:var(--muted);padding:0 3px;font-size:14px}
 #example svg{width:16px}
-#example:hover,select:hover:not(:disabled),#card:hover:not(:disabled){border-color:#708299;background-color:#fff}
+#example:hover,#about:hover{color:var(--teal);text-decoration:underline;text-underline-offset:5px}
+#compareWeeks{border-radius:9px;height:46px;background:#e1edea;border:1px solid #a9cac2;color:#0c5a50;font-size:15px;padding:0 17px}
+#compareWeeks:enabled:hover{background:#c8e6df}
+select:hover:not(:disabled),#card:hover:not(:disabled){border-color:#708299;background-color:#fff}
 #board{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);background:var(--paper);border-radius:19px;border:1px solid #d6dde5;box-shadow:var(--shadow)}
 .paper{padding:29px clamp(24px,3vw,44px) 32px;min-width:0;display:flex;flex-direction:column}
 .caption{font-size:16px;font-weight:750;gap:10px}
 #verdict{font-size:13px;line-height:1.5;font-weight:700;border-radius:6px;color:#bb3120;background:#ffedea;padding:4px 9px}
 #verdict[data-state=accept]{color:var(--teal);background:var(--sky)}
 #verdict:is([data-state=uncertain],[data-state=none]){color:#88520b;background:var(--sand)}
-#write{color:#243d5a;background:#f0f4f8;border-radius:8px;font-size:14px;min-height:40px}
+#write{color:#233951;background:white;border:1px solid #b6c4d0;border-radius:8px;font-size:14px}
 #write svg{width:16px;height:16px}
 #write:hover,#examples button:hover{background:#e0eaf4}
 #draft{font:800 clamp(30px,3.05vw,41px)/1.48 Georgia,"AppleMyungjo","Batang",serif;letter-spacing:-.056em;margin:22px 0 26px;min-height:2.96em;text-wrap:pretty;--mark:#df3826}
@@ -79,12 +82,19 @@ select{width:100%;display:block;min-width:0;height:46px;padding:0 36px 0 14px;ma
 #domains label+label{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;cursor:pointer}
 #domains input{width:18px;height:18px;accent-color:var(--ink)}
 #domains p,.proof p,#stamp,.meta{font-size:14px;color:var(--muted)}
-.proof{margin:25px 0 23px;padding-top:21px;border-top:1px dashed #bcc7d2}
+.proof{margin:20px 0 14px;padding:12px 18px 16px;border-radius:10px;background:#eff8f5;border:1px solid #d4ebe4}
 .proof .kicker{flex-wrap:wrap;gap:6px}
 .proof .caption{color:var(--teal);gap:6px}
+.formats{display:flex;background:#dfeee9;padding:3px;border-radius:8px}
+.formats button{color:#48645e;min-height:34px;font-size:14px;padding:0 15px;border-radius:6px}
+.formats [aria-pressed=true]{background:white;color:#07594e;box-shadow:0 1px 4px #093b331e}
+.formats button:hover,.formats button:focus-visible{color:#002f26}
+#alternative{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 -5px;font-size:14px;color:#324862}
+#alternative button,#note button{font-size:13px;flex:none;padding:0 2px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#note button{margin-block:-9px}
 #limit{font-size:13px;font-weight:600;color:var(--muted)}
-.proof h3{font-size:clamp(21px,2vw,26px);line-height:1.5;font-weight:750;letter-spacing:-.046em;margin:8px 0;text-wrap:pretty}
-.proof em{font-style:normal;color:var(--teal);background:linear-gradient(transparent 65%,#b4f2e1 65%);white-space:nowrap}
+.proof h3{font-size:clamp(21px,2vw,26px);line-height:1.48;font-weight:750;letter-spacing:-.046em;margin:6px 0 8px;text-wrap:pretty}
+.proof em{font-style:normal;color:#005d4a;background:linear-gradient(transparent 65%,#98ecd6 65%);white-space:nowrap}
 .actions{display:grid;grid-template-columns:1.12fr 1fr;gap:10px}
 .actions button,#preview a,#apply{min-height:52px;border-radius:9px;color:white;background:var(--ink)}
 #copyText:hover,#apply:hover,#preview a:hover{background:#27405e}
@@ -158,13 +168,52 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
 #preview a{display:grid;place-items:center;margin-top:15px;text-decoration:none}
 #preview summary{padding:14px 0 7px;font-weight:700;list-style:disclosure-closed inside}
 #preview details[open] summary{list-style:disclosure-open inside}
+#weekly{width:min(94%,625px);padding:0 26px}
+#weekly .previewTop{padding-top:18px;z-index:2}
+#weekContext{font-size:15px;color:var(--muted)}
+#weekly .questionInfo{margin:3px 0}
+#weekProgress{padding:22px 0 10px}
+#weekScope{font-size:18px;font-weight:750;margin:5px 0 14px}
+#periods{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#periods:after{content:'→';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;color:var(--teal);background:#fff;box-shadow:0 1px 4px #1a423426;width:32px;line-height:32px;text-align:center;font-weight:800}
+.period{background:#f1f4f8;text-align:center;border-radius:10px;padding:12px 8px 10px}
+.period:last-child{background:#e8f5f0}
+.period time,.period small{display:block;color:#43566a;font-size:13px;font-variant-numeric:tabular-nums}
+.period strong{display:block;font-size:31px;letter-spacing:-.045em;line-height:1.35}
+.period b{font-size:14px;color:#875209}
+.period [data-state=accept]{color:var(--teal)}
+.period [data-state=reject]{color:var(--red)}
+.period small{margin-top:4px}
+#weekSummary{margin:14px 0 8px;font-size:14px;color:#41566a}
+#weekSummary strong{display:block;font-size:17px;color:var(--ink);margin-bottom:3px}
+.weekRow{display:grid;grid-template-columns:minmax(0,1.65fr) repeat(2,minmax(0,1fr));align-items:center;text-align:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.weekRow>:first-child{text-align:left}
+.weekRow:first-child{font-size:13px;color:var(--muted);font-weight:600}
+.weekRow small{font-size:12px;color:#6b4725;background:var(--sand);padding:2px 5px;border-radius:4px;margin-left:6px;white-space:nowrap}
+.weekRow .positive{color:var(--teal);font-weight:750}
+.weekRow .unread{color:#86560b}
+#weekHint{margin:12px 0 16px;font-size:13px;color:var(--muted)}
+.weekActions{position:sticky;bottom:0;border-top:1px solid var(--line);background:white;padding:12px 0 15px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+#weekProgress,#retryCompare{margin-bottom:18px}
+#weekSource{font-size:13px;color:var(--muted)}
+#weekSource[href]{color:var(--teal);text-underline-offset:3px}
+#copyWeek,#retryCompare{padding:0 18px;background:var(--ink);color:white;border-radius:9px;font-size:15px}
+#copyWeek,#weekCard{flex:1;min-height:48px;border-radius:9px}
+#weekCard{border:1px solid #bac8d1;font-size:15px}
 @media(min-width:981px) and (max-height:790px){
+  #weekly{max-height:96dvh}
+  #weekly .previewTop{padding:9px 0 2px}
+  #weekScope{margin:2px 0 9px}
+  .period{padding:8px}
+  .period strong{font-size:26px}
+  #weekSummary,#weekHint{margin:8px 0}
+  .weekRow{padding:6px 0}
   .mast .wrap{height:62px}
   #settings{margin:16px 0}
   .paper,aside{padding-top:19px;padding-bottom:21px}
-  #draft{margin:14px 0 19px;font-size:clamp(30px,2.8vw,37px)}
+  #draft{margin:12px 0 16px;font-size:clamp(30px,2.8vw,37px)}
   .checks button{padding-block:10px}
-  .proof{margin:17px 0;padding-top:15px}
+  .proof{margin:14px 0;padding:10px 16px 12px}
   .questionInfo{margin:6px 0 10px}
   .evidenceHint{margin-bottom:0}
 }
@@ -175,7 +224,7 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   aside{border:0;border-top:1px solid var(--line);border-radius:0 0 19px 19px}
   #settings{gap:12px;grid-template-columns:1fr 1.12fr 1fr auto}
   #draft{font-size:36px}
-  #example{padding:0 12px}
+  #compareWeeks{padding:0 12px}
   .model{font-size:15px}
   .proof h3{font-size:24px}
 }
@@ -186,10 +235,13 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   .logo{gap:7px}
   .logo h1{font-size:21px}
   .logo img{width:29px;height:29px}
-  .tools{gap:13px;font-size:13px}
+  .tools{gap:12px;font-size:13px}
+  #example{font-size:13px;padding:0}
+  #about span,#example svg{display:none}
+  #about{width:30px}
   #settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:15px 0}
   select{margin-top:3px;height:44px;padding:0 28px 0 10px;background-position:right 9px center}
-  #example{height:44px}
+  #compareWeeks{height:44px;font-size:14px}
   #board{border-radius:14px}
   .paper,aside,dialog{padding:20px 17px}
   aside{border-radius:0 0 14px 14px}
@@ -204,7 +256,9 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   .checks span{font-size:15px}
   .checks small{gap:1px}
   .checks button[aria-pressed=true]:after{display:none}
-  .proof{margin:19px 0;padding-top:15px}
+  .proof{margin:14px 0;padding:10px 12px 12px}
+  .formats button{min-height:38px;font-size:13px;padding:0 13px}
+  #alternative{font-size:13px}
   .proof h3{font-size:20px}
   .actions{gap:7px}
   .actions button{font-size:14px;padding:4px;gap:5px;min-height:48px}
@@ -213,17 +267,33 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   .model{font-size:14px}
   .columns{grid-template-columns:minmax(0,1fr) repeat(3,16%) 14px}
   #preview{padding:0 12px 15px}
+  #weekly{padding:0 15px}
+  .period strong{font-size:24px}
+  .period time,.period small{font-size:12px}
+  .weekRow{gap:4px;font-size:13px;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+  .weekRow small{display:block;width:fit-content;margin:3px 0 0}
+  #copyWeek,#weekCard{font-size:14px;padding:0 5px}
+  .weekActions{padding:8px 0;gap:6px}
+  #weekSource{font-size:12px}
 }
 @media(max-width:380px){
   .paper,aside{padding:15px 12px}
-  #about span,.actions svg,#write svg{display:none}
-  .tools{gap:9px}
-  #about{width:34px}
+  .actions svg,#write svg{display:none}
+  .tools{gap:7px;font-size:12px}
+  #about{width:24px}
+  #mode{gap:5px}
+  .logo{gap:5px}
+  .logo h1{font-size:18px}
+  .logo img{width:24px;height:24px}
   .checks button{font-size:12px;padding:9px 6px}
   .actions button{font-size:13px}
   .tableHead,.evidenceHint,#stamp{font-size:11px}
   .model{font-size:13px}
-  #example{font-size:13px;padding:0 2px}
+  #example{font-size:12px}
+  #compareWeeks{padding:0 4px;font-size:13px}
+  #copyWeek svg,#weekCard svg{display:none}
+  .proof .caption{font-size:14px}
+  .proof h3{font-size:19px}
   .caption{font-size:14px}
   .columns{grid-template-columns:minmax(0,1fr) 16% 14% 19% 12px}
 }
