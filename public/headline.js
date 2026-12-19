@@ -19,7 +19,7 @@ const Headline = (() => {
     const token = raw.replace(/\s*(?:곳|개)$/,'')
     return korean.includes(token) ? korean.indexOf(token)+1 : Number(token)
   }
-  const ending = /(?:(가장\s*먼저|맨\s*먼저|첫\s*번째로?|첫|최초로|먼저)\s*)?(언급|인용)(?:했다|한다|합니다|했습니다|해|함|하다)?$/u
+  const ending = /(?:(가장\s*먼저|맨\s*먼저|첫\s*번째로?|첫|최초로|처음으로|맨\s*처음|먼저)\s*)?(언급|인용)(?:했다|한다|합니다|했습니다|했어요|해|함|하다|됐다|되었다|됐습니다|되었습니다)?$/u
   function parse(input, catalog, total) {
     const text = clean(input)
     if (!text || text.length > 180) return {error:'제목을 1~180자로 입력하세요.'}
@@ -102,6 +102,10 @@ const Headline = (() => {
       .sort((a,b)=>b.length-a.length)[0]
     return [match, ...terms.slice(0,2)].filter(Boolean).join(' · ')
   }
-  return {parse,recognize}
+  function replaceNumber(raw,value) {
+    const word=!/^\d/u.test(raw) && korean[value-1]
+    return word ? word+' '+raw.slice(-1) : String(value)+raw.slice(-1)
+  }
+  return {parse,recognize,replaceNumber}
 })()
 if (typeof module !== 'undefined') module.exports = Headline

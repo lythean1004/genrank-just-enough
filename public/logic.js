@@ -144,7 +144,7 @@ const Proof = (() => {
     const rows = evaluation.rows.filter(row => typeof row.value === 'boolean')
     return {...evaluation, rows, result:tally(rows.map(row=>row.value))}
   }
-  function compose(data, target, domain, mode, evaluation, choice = 'all', format = 'body', readableOnly = false) {
+  function compose(data, target, domain, mode, evaluation, choice = 'all', format = 'body', readableOnly = false, edit = null) {
     const { result: t, stats, joint } = evaluation
     const topic = mode === 'cite' ? domain : target
     const verb = {first:'첫 언급', any:'언급', cite:'인용'}[mode]
@@ -181,7 +181,8 @@ const Proof = (() => {
     else if (t.yes === 0) sentence = '판독한 AI ' + t.valid + '곳의 답변에 ' + object + ' ' + verb + '은 없었다.'
     else if (marker) sentence = who + (t.state === 'all' ? ' ' : '이 ') + object + marker + ' ' + action + '.'
     else sentence = who + '의 답변에 ' + object + (mode === 'first' ? ' 이름이 가장 먼저 나왔다.' : ' 이름이 나왔다.')
-    if (format === 'title' && t.valid) {
+    if (format === 'wording' && edit && t.valid) sentence = edit.sentence
+    else if (format === 'title' && t.valid) {
       const headlineScope = joint ? (t.unknown ? '‘' + target + '’ 언급 답변 중 인용을 판독한 ' : context + ' ') : ''
       const lead = joint ? headlineScope + count : who
       sentence = lead + ', ' + object + ' ' + verb

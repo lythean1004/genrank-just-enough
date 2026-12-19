@@ -86,7 +86,18 @@ function renderEvidence(review, report, domain, within, id) {
     }
     heading.append(show)
   }
-  $('note').replaceChildren(heading, textElement('p', proof.message))
+  $('note').replaceChildren(heading)
+  const row=proof.row
+  if (active==='first' && row?.headName && row.any && row.place && row.first===false && !report.scopeNote) {
+    const path=textElement('div','','orderPath')
+    const node=(rank,name)=>{
+      const el=textElement('div')
+      el.append(textElement('small',rank),textElement('strong',name))
+      return el
+    }
+    path.append(node('첫 번째',row.headName),textElement('span','→'),node(row.place,state.catalog.items.find(i=>i.id===id).label))
+    $('note').append(textElement('p',row.name+'의 언급 순서'),path)
+  } else $('note').append(textElement('p',proof.message))
 }
 
 function refresh(choice = $('claim').value || 'all', messages = [], entered = null) {
@@ -99,7 +110,11 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   const review = Proof.evaluate(data, id, domain, mode, within)
   const { result: t, rows, joint } = review
   const readableOnly = !!entered?.readableOnly
-  const report = Proof.compose(data, target, domain, mode, review, choice, state.format, readableOnly)
+  const edit = Desk.wording(data,catalog,entered,review)
+  $('wording').hidden = !edit
+  if (state.format==='wording' && !edit) state.format='title'
+  for (const b of formats) b.setAttribute('aria-pressed',String(state.format===b.dataset.format))
+  const report = Proof.compose(data, target, domain, mode, review, choice, state.format, readableOnly, edit)
   const {claim} = report
   state.entered = entered
   const unit = joint ? '개' : '곳'
@@ -153,10 +168,12 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   $('revision').textContent = !t.valid ? '' : claim.status==='accept' ? '수량 확인' : claim.label + ' → ' + proposed
   $('alternative').hidden = !report.alternative
   $('alternative').querySelector('span').textContent = report.alternative
-  $('copyText').querySelector('span').textContent = state.format === 'title' ? '제목과 근거 복사' : '본문과 근거 복사'
+  $('copyText').querySelector('span').textContent = state.format === 'body' ? '본문과 근거 복사' : '제목과 근거 복사'
   $('limit').textContent = report.scopeNote || [claim.rule, t.unknown && t.valid ? '가능한 수 ' + claim.range : ''].filter(Boolean).join(' · ')
   const match = report.sentence.match(/\d+(?:개|곳) 모두|중 (\d+(?:개|곳))/)
-  if (match) {
+  if (state.format==='wording') {
+    $('sentence').replaceChildren(report.sentence.slice(0,edit.offset),textElement('em',edit.focus),report.sentence.slice(edit.offset+edit.focus.length))
+  } else if (match) {
     const focus = match[1] || match[0]
     const pos = match.index + match[0].length - focus.length
     $('sentence').replaceChildren(report.sentence.slice(0,pos), textElement('em',focus),report.sentence.slice(pos+focus.length))
@@ -181,8 +198,13 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   $('case').hidden = !!state.originalInput || !['2026-12-06','2026-12-13'].every(date=>dates.includes(date))
   $('caseType').textContent = data.demo ? '가상 교정 연습' : '축제 실측 사례'
   $('caseAmount').textContent = data.demo ? '‘과반’' : '‘3곳’'
+  $('openDesk').hidden=false
 }
 function lock(message, error = false) {
+  worksheet.clear()
+  $('reading').textContent=''
+  $('manual').querySelector('textarea').value=''
+  $('preview').querySelector('textarea').value=''
   state.data = state.report = null
   state.older = state.previousWeek = null
   $('compareWeeks').disabled = true
@@ -289,6 +311,7 @@ $('case').onclick = async () => {
   $('target').value = item.id
   $('within').checked = false
   state.mode = 'first'
+  state.format = 'title'
   refresh(demo ? 'majority' : '3')
   compareWeeks()
 }
@@ -309,7 +332,6 @@ const formats = [...document.querySelectorAll('[data-format]')]
 formats.forEach(button => button.onclick = () => {
   if (state.format === button.dataset.format) return
   state.format = button.dataset.format
-  for (const b of formats) b.setAttribute('aria-pressed', String(b === button))
   refresh(state.selection.choice, [], state.entered)
 })
 $('about').onclick = () => $('guide').showModal()
@@ -332,8 +354,13 @@ function clearInputError() {
   }
 }
 $('inputTitle').oninput = clearInputError
+function currentDraft() {
+  const {report,entered}=state
+  return entered?.text || (report.subject + ' ' + (report.claim.key==='all' ? '모두' : '중 ' + report.claim.label) +
+    ' ' + report.object + ' ' + report.verb)
+}
 $('write').onclick = () => {
-  const {catalog, data, entered, report} = state
+  const {catalog, data, report} = state
   const input = $('inputTitle')
   const target = catalog.items.find(item => item.id === $('target').value)
   const start = 'AI ' + data.rows.length + '곳 '
@@ -350,8 +377,7 @@ $('write').onclick = () => {
     return b
   }))
   $('editorContext').textContent = report.date + ' · ' + data.question
-  input.value = entered?.text || (report.subject + ' ' + (report.claim.key==='all' ? '모두' : '중 ' + report.claim.label) +
-    ' ' + report.object + ' ' + report.verb)
+  input.value = currentDraft()
   clearInputError()
   $('editor').showModal()
   input.select()
@@ -366,15 +392,19 @@ $('editForm').onsubmit = e => {
     $('inputTitle').focus()
     return
   }
-  state.originalInput = {...result, id:result.id || $('target').value, domain:result.domain || $('domain').value}
-  restoreTitle()
+  enterHeadline(result)
   $('editor').close()
+}
+function enterHeadline(result,format='title') {
+  state.format=format
+  state.originalInput = {...result, savedId:result.id || $('target').value, savedDomain:result.domain || $('domain').value}
+  restoreTitle()
 }
 function restoreTitle() {
   const result = state.originalInput
   if (!result) return
-  $('target').value = result.id
-  $('domain').value = result.domain
+  $('target').value = result.savedId
+  $('domain').value = result.savedDomain
   $('within').checked = !!result.within
   state.mode = result.mode
   refresh(result.choice, [], result)
@@ -409,11 +439,24 @@ function renderComparison(result) {
   $('weekScope').textContent = scope
   $('weekRows').hidden = !!result.restriction
   $('periods').classList.toggle('independent',!!result.restriction)
-  $('periods').replaceChildren(...weeks.map(w => {
+  $('periods').replaceChildren(...weeks.map((w,index) => {
     const item = textElement('div','','period')
     const verdict = textElement('b',w.claim.verdict)
     verdict.dataset.state = w.claim.status
-    item.append(textElement('time',w.date), textElement('strong',w.count), verdict, textElement('small',w.detail))
+    item.append(textElement('time',w.date), textElement('strong',w.count))
+    if (rows.length && rows.length<=12) {
+      const track=textElement('div','','weekTrack')
+      track.setAttribute('aria-hidden','true')
+      for (const row of rows) {
+        const cell=index ? row.to : row.from
+        const tile=textElement('i',cell.value===true?'✓':cell.value===false?'–':'·',
+          cell.value===true?'match':cell.value===false?'':'unread')
+        tile.title=row.name+' · '+cell.label
+        track.append(tile)
+      }
+      item.append(track)
+    }
+    item.append(verdict, textElement('small',w.detail))
     return item
   }))
   $('weekSummary').replaceChildren()
@@ -487,7 +530,7 @@ $('preview').onclose = () => {
   $('preview').querySelector('a').removeAttribute('href')
 }
 $('card').onclick = () => showCard(state.report,$('card'))
-async function showCard(report,button) {
+async function showCard(report,button,isCurrent=()=>true) {
   const dialog = $('preview'), img = dialog.querySelector('img'), download = dialog.querySelector('a')
   const current = state.report
   let blob
@@ -497,10 +540,10 @@ async function showCard(report,button) {
   } catch {
     // Text remains available when the device cannot allocate the canvas.
   }
-  if (current !== state.report && !report.weeks) return
+  if (current !== state.report && !report.weeks && !report.items) return
   button.disabled = false
-  if (current !== state.report || (report.weeks && !$('weekly').open)) return
-  $('cardTitle').textContent = report.weeks ? '비교 카드' : '근거 카드'
+  if (!isCurrent() || current !== state.report || (report.weeks && !$('weekly').open)) return
+  $('cardTitle').textContent = report.items ? '교정표 카드' : report.weeks ? '비교 카드' : '근거 카드'
   const area = dialog.querySelector('textarea')
   area.value = report.text
   area.onfocus = () => area.select()
@@ -511,10 +554,12 @@ async function showCard(report,button) {
     previewUrl = URL.createObjectURL(blob)
     img.src = download.href = previewUrl
     img.alt = report.text
-    const label = report.weeks ? '주간비교-' : state.format === 'title' ? '제목-' : '본문-'
-    download.download = (state.data.demo ? '예시-' : '') + label + state.data.week + '-' + current.verb + '.png'
+    const label = report.weeks ? '주간비교-' : state.format === 'body' ? '본문-' : '제목-'
+    const filename=report.items ? '교정표-'+state.data.week : label+state.data.week+'-'+current.verb
+    download.download = (state.data.demo ? '예시-' : '') + filename + '.png'
   }
   dialog.showModal()
   dialog.scrollTop = 0
 }
+const worksheet=initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSelect,fetchEdition,showCard})
 init()

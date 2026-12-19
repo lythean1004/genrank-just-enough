@@ -31,6 +31,16 @@ npm start
 
 단일 프로세스로 운영한다. 서버 전용 쓰기 영역인 `.cache`를 유지하면 재시작 후에도 잔여 대기 시간과 유효한 결과를 재사용한다. 여러 프로세스 사이에는 한도 정보를 공유하지 않는다. 상태 확인은 `GET /`로 한다. `/api/weeks`나 `/api/edition`은 캐시가 만료되면 외부 호출이 발생한다.
 
+### 필요할 때만 실측 원본 대조하기
+
+아래 검사는 기본 시험에 포함되지 않는다. **실행할 때마다 외부 API 요청이 최대 1회 발생한다.** 같은 폴더에서 실측 모드로 확인한 축제 질문과 유효한 완료 주 목록이 있어야 한다. 서버를 먼저 종료하고 해당 주를 지정한다.
+
+```sh
+node --env-file-if-exists=.env.local scripts/check-source.mjs 2026-12-13
+```
+
+로컬 임시 포트에서 배포 서버를 실행해 요청 한 번의 원본 응답을 메모리에서 대조한다. 모든 모델에 완전한 답변이 있는 축제 표본을 대상으로 한다. 응답의 이름·식별자·순번·인용 도메인과 앱이 반환한 필드, 별도로 센 수량과 앱 판정에 쓰는 집계, 비교용 저장본과의 일치를 확인한다. 원문과 키는 출력하거나 보관하지 않는다. 캐시의 기존 측정값은 유지하고 조회 시각과 한도 대기 상태만 갱신한다. 결과의 분·일·월 잔여량을 보고 다음 조회 여부를 결정한다.
+
 ## 3. 공개 결정 후 점검할 항목
 
 - [ ] ZIP을 만든 커밋과 배포한 커밋의 식별자가 일치하는지 확인한다. 테스트 중인 버전을 기록하고 이전 정상본을 보관한다.
@@ -46,7 +56,7 @@ npm start
 
 ```sh
 git rev-parse --short HEAD
-git archive --format=zip -o genrank-just-enough-deploy.zip HEAD -- .gitignore package.json README.md DEPLOY.md USABILITY.md adapter.mjs cache.mjs server.mjs source.mjs public test scripts/check-editions.mjs
+git archive --format=zip -o genrank-just-enough-deploy.zip HEAD -- .gitignore package.json README.md DEPLOY.md USABILITY.md adapter.mjs cache.mjs server.mjs source.mjs public test scripts/check-editions.mjs scripts/check-source.mjs
 unzip -t genrank-just-enough-deploy.zip
 unzip -Z1 genrank-just-enough-deploy.zip
 ```

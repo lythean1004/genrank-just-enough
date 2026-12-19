@@ -44,7 +44,19 @@ const ProofCard = (() => {
     block(period, 38, 650, report.link ? '#0b7060' : '#995406', 4)
     block('“' + report.question + '”', 44, 500, muted, 32)
     let divider, panelEnd
-    if (report.weeks) {
+    if (report.items) {
+      divider=y
+      y+=24
+      block(report.summary,46,800,ink,8)
+      block(report.origin,34,600,muted,6)
+      panelEnd=y+14
+      y=panelEnd+30
+      for (const item of report.items) {
+        block(item.label,39,750,verdictColor[item.status] || '#82530d',6)
+        block(item.sentence,46,750,ink,6)
+        block(item.detail,35,500,muted,34)
+      }
+    } else if (report.weeks) {
       block(report.scope, 54, 800, ink, 14)
       block(report.alias, 36, 500, muted, 12)
       divider = y
@@ -109,7 +121,7 @@ const ProofCard = (() => {
     ctx.textAlign = 'right'
     ctx.font = '700 36px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
     ctx.fillStyle = report.link ? muted : '#86560b'
-    const kind = report.weeks ? '주간 비교' : '제목 교정'
+    const kind = report.items ? '교정표' : report.weeks ? '주간 비교' : '제목 교정'
     ctx.fillText((report.link ? '실측' : '가상 예시') + '  /  ' + kind, width-padding, padding+8)
     ctx.restore()
     for (const line of plan.lines) {

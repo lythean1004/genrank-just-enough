@@ -97,6 +97,6 @@ const WeekReview = (() => {
       ...modelLines, caution, link].filter(Boolean).join('\n')
     return {question:current.question, scope, weeks, rows, modelLines, restriction, insight, summary, alias, hint, link, source, caution, text}
   }
-  return {previous,compare}
+  return {previous,compare,compatibility}
 })()
 if (typeof module !== 'undefined') module.exports = WeekReview
