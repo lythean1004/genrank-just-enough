@@ -11,7 +11,7 @@ const mockEditions = (() => {
   function edition(slug, week) {
     const [, , question, names, domain] = inputs.find(d => d[0] === slug)
     const orders = slug === 'story' ? [[0,1],[0,2],[0,3],[0,4],[0,3],[0,2]] :
-      slug === 'tv' ? [[0,1],[0,3],[2,0],[3,0],[1,4],[0,3]] :
+      slug === 'tv' ? [[0,1],[0,3],[2,0],week === dates[0] ? [3,0] : [3,2],[1,4],[0,3]] :
       week === dates[0] ? [[0,1],[2,0],[1,4],[3,4,0],[4,3],[2,1]] : [[0,2],[0,1],[4,0],[0,3],[0,4],[0,1]]
     const rows = orders.map((order, i) => ({
       model: String(i), name: 'AI ' + 'ABCDEF'[i],
@@ -23,3 +23,4 @@ const mockEditions = (() => {
   }
   return { dates, questions, edition }
 })()
+if (typeof module !== 'undefined') module.exports = mockEditions

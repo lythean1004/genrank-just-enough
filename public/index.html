@@ -7,7 +7,9 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="logic.js"></script>
+  <script defer src="headline.js"></script>
   <script defer src="demo.js"></script>
+  <script defer src="card.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -16,64 +18,107 @@
  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
  <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4M13 21h8"/></symbol>
  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1"/></symbol>
+ <symbol id="switch" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+ <symbol id="evidenceIcon" viewBox="0 0 24 24"><path d="M3 5h18M3 12h8M3 19h7"/><circle cx="17" cy="15" r="4"/><path d="m20 18 3 3"/></symbol>
+ <symbol id="turn" viewBox="0 0 24 24"><path d="M5 4v8q0 4 4 4h11m-5-5 5 5-5 5"/></symbol>
+ <symbol id="arrowDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5M17 3v5M3 11h18M8 16h3"/></symbol>
+ <symbol id="bubble" viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3zM8 8h8m-8 4h5"/></symbol>
+ <symbol id="inspect" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
 </svg>
-<header class="wrap mast">
- <div class="logo"><img src="mark.svg" width="36" height="36" alt=""><h1>딱 그만큼만</h1><span>AI 인용 제목 교정기</span></div>
- <div class="tools"><span id="mode">준비 중</span><button id="about"><svg><use href="#help"/></svg>사용법</button></div>
-</header>
+<header class="mast"><div class="wrap">
+ <div class="logo"><img src="mark.svg" width="35" height="35" alt=""><h1>딱 그만큼만</h1><span>AI 인용 제목 교정기</span></div>
+ <div class="tools"><span id="mode">준비 중</span><button id="about" aria-label="사용법"><svg><use href="#help"/></svg><span>사용법</span></button></div>
+</div></header>
 <main class="wrap">
- <form id="settings" autocomplete="off">
-   <label>질문 주제<select id="question"></select></label>
-   <label>확인할 이름<select id="target"></select></label>
-   <label>측정 주<select id="week"></select></label>
-   <div class="switches"><button type="button" id="case" hidden>12.13 측정 열기</button><button type="button" id="example">예시 열기</button></div>
- </form>
+ <div id="settings" role="group" aria-label="측정 조건">
+   <label><svg><use href="#bubble"/></svg>질문 주제<select id="question"></select></label>
+   <label><svg><use href="#inspect"/></svg>확인할 이름<select id="target"></select></label>
+   <label><svg><use href="#date"/></svg>측정 주<select id="week"></select></label>
+   <div class="switches"><button type="button" id="example"><svg><use href="#switch"/></svg><span>예시 열기</span></button></div>
+ </div>
  <div id="notice" role="alert" hidden><span></span><button id="retry">다시 시도</button></div>
+ <p id="changeNote" role="status" hidden></p>
  <div id="board" hidden>
-   <section class="paper">
-    <div class="kicker"><span><svg><use href="#pen"/></svg>검토할 제목</span><span id="verdict"></span></div>
-    <h2 id="draft"><span id="subject"></span> <span id="marked">모두<svg viewBox="0 0 112 68" preserveAspectRatio="none" aria-hidden="true"><path d="M94 10C66-4 16 4 6 31S48 68 82 59s33-46-9-49" /></svg></span> <span id="object"></span></h2>
+   <section class="paper" aria-label="제목 교정">
+    <div class="kicker draftTop">
+      <div class="caption">검토할 제목 <span id="verdict" role="status"></span></div>
+      <button id="write"><svg><use href="#pen"/></svg><span>제목 직접 입력</span></button>
+    </div>
+    <h2 id="draft"><span id="subject"></span><span id="quantity"><span id="marked">
+      <span id="amount" aria-hidden="true"></span>
+      <svg class="ring" viewBox="0 0 112 68" preserveAspectRatio="none" aria-hidden="true"><path d="M94 10C66-4 16 4 6 31S48 68 82 59s33-46-9-49" /></svg>
+      <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      <select id="claim" aria-label="제목에서 검토할 수량" title="모두, 과반 또는 정확한 수 선택"></select>
+    </span><span id="particle"></span></span><span id="object"></span></h2>
+    <div id="manualStatus" hidden><span></span><button id="restore">입력한 제목으로 돌아가기</button></div>
     <div class="checks" role="group" aria-label="세는 기준">
-     <button data-m="first" aria-pressed="true">첫 언급<span></span><small></small></button>
-     <button data-m="any" aria-pressed="false">언급<span></span><small></small></button>
-     <button data-m="cite" aria-pressed="false">사이트 인용<span></span><small></small></button>
+     <button data-m="first" aria-pressed="true"><b>첫 언급</b><span></span><small></small></button>
+     <button data-m="any" aria-pressed="false"><b>언급</b><span></span><small></small></button>
+     <button data-m="cite" aria-pressed="false"><b id="citeLabel">사이트 인용</b><span></span><small></small></button>
     </div>
     <div id="domains" hidden>
      <label>인용 사이트<select id="domain"></select></label>
      <label><input type="checkbox" id="within">선택한 이름을 언급한 답변만 보기</label>
-     <p>인용은 답변 전체에 해당합니다. 해당 사이트가 특정 이름을 지지한다는 뜻은 아닙니다.</p>
+     <p>같은 답변에 인용된 사이트가 이 이름을 뒷받침하는지는 알 수 없습니다.</p>
     </div>
     <div class="proof" aria-live="polite">
-      <div class="kicker"><span>교정한 문장</span></div>
-      <h3 id="sentence"></h3><p id="detail"></p>
+      <div class="kicker"><div class="caption"><svg><use href="#turn"/></svg>교정한 문장</div><small id="limit"></small></div>
+      <h3 id="sentence"></h3>
+      <p id="detail"></p>
     </div>
     <div class="actions">
       <button id="copyText"><svg><use href="#copy"/></svg>문장과 근거 복사</button>
       <button id="card"><svg><use href="#save"/></svg>근거 카드 저장</button>
     </div>
    </section>
-   <aside>
-    <div class="aside-top"><h2>AI별 근거</h2><small id="stamp"></small></div>
-    <p id="original"></p>
-    <div id="evidence"></div>
+   <aside aria-labelledby="sideTitle">
+    <div class="aside-top"><h2 id="sideTitle"><svg><use href="#evidenceIcon"/></svg>AI별 근거</h2><small id="stamp"></small></div>
+    <div class="questionInfo"><p id="original"></p><a id="source" target="_blank" rel="noopener" hidden>출처: GenRank.com ↗</a></div>
     <div id="note"></div>
+    <div class="tableHead columns"><span>AI 서비스</span><span>첫 언급</span><span>언급</span><span id="citeHead">인용</span></div>
+    <div id="evidence"></div>
+    <p class="evidenceHint"><span>행을 눌러 순서와 인용처 확인</span><span id="site"></span></p>
    </aside>
  </div>
- <div class="meta"><span id="dataNote"></span><a id="source" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">출처: GenRank.com ↗</a></div>
+ <footer class="meta"><div><span id="dataNote"></span> <a id="contestLink" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">GenRank.com 공모전 ↗</a></div>
+ <button type="button" id="case" hidden>12월 13일 축제 사례 열기</button></footer>
  <div id="toast" role="status" hidden></div>
 </main>
-<dialog id="guide">
+<dialog id="editor" aria-labelledby="editorTitle">
  <button class="close" aria-label="닫기">×</button>
- <h2>제목에서 ‘모두’를 쓸 수 있을까?</h2>
- <p>주제와 이름을 고른 뒤 세는 기준을 바꿔 보세요. 각 답변에서 이름이 나온 순번과 인용한 사이트를 비교합니다.</p>
- <dl>
-  <dt>첫 언급과 언급</dt><dd>첫 언급은 첫 순번에 이름이 하나일 때만 읽습니다. 언급은 위치와 무관하게 같은 답변에서 한 번만 셉니다. 4주 종합 순위와는 기준이 다릅니다.</dd>
-  <dt>사이트 인용</dt><dd>같은 도메인을 여러 번 인용해도 한 번만 셉니다. ‘언급한 답변만 보기’를 켜면 선택한 이름과 사이트가 한 답변에 함께 나온 경우를 셉니다.</dd>
-  <dt>확인 불가</dt><dd>빈 응답, 중복, 측정 주 불일치, 판독이 어려운 기록은 따로 표시합니다. 모든 답변에서 조건이 확인돼야 ‘모두’를 쓸 수 있습니다.</dd>
- </dl>
- <p>예시 모드는 가상의 이름과 숫자로 연습합니다. 실제 결과는 서버에서 API를 연결하면 열립니다.</p>
+ <h2 id="editorTitle">내 제목 검토하기</h2>
+ <form id="editForm" autocomplete="off">
+  <p id="editorContext"></p>
+  <label for="inputTitle">기사 제목</label>
+  <textarea id="inputTitle" required maxlength="180" rows="3" aria-describedby="editorHelp editError" spellcheck="false" autofocus></textarea>
+  <p id="editError" role="alert" hidden></p>
+  <p id="editorHelp">이 주의 전체 AI를 기준으로 이름 또는 도메인 하나와 수량을 적어 주세요. 제목은 이 브라우저에서만 처리합니다.</p>
+  <div id="examples"></div>
+  <button id="apply" type="submit">제목 검토하기</button>
+ </form>
 </dialog>
-<dialog id="preview"><button class="close" aria-label="닫기">×</button><h2>근거 카드</h2><img alt="교정문과 출처가 담긴 카드"><a download="교정문.png">PNG 다운로드</a></dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <button class="close" aria-label="닫기">×</button>
+ <h2 id="guideTitle">‘모두’라고 써도 될까요?</h2>
+ <p>기사나 뉴스레터에 AI 추천을 인용하기 전에, 제목에 적은 수량을 답변과 대조하세요.</p>
+ <dl>
+  <dt>제목을 직접 입력하거나 수량을 바꾸세요</dt><dd>주제와 주를 고르고 ‘제목 직접 입력’을 누르세요. 한 문장에서 한 이름의 첫 언급·언급 또는 한 도메인의 인용만 검토합니다. ‘추천 1위’나 부정문은 지원하지 않습니다. 화면의 수량을 눌러 ‘모두’, ‘과반’, 정확한 숫자도 비교할 수 있습니다.</dd>
+  <dt>첫 언급과 언급은 다릅니다</dt><dd>처음 나온 이름이 하나일 때만 첫 언급을 판단합니다. 언급은 순서와 무관하게 답변당 한 번만 셉니다. AI별 근거에서 행을 누르면 순번과 인용처가 열립니다.</dd>
+  <dt>도메인 인용을 따로 확인하세요</dt><dd>사이트 인용에서 이름을 언급한 답변만 선택할 수 있습니다. 같은 답변에서 이름과 사이트가 함께 나와도 둘 사이의 관계를 단정할 수 없습니다.</dd>
+  <dt>확인 불가는 따로 셉니다</dt><dd>분수의 분모는 판독한 수입니다. 빗금과 물음표는 확인 불가입니다. 6곳 중 3곳이 일치하고 1곳을 읽지 못했다면 가능한 수는 3~4곳이어서 과반 판단을 보류합니다.</dd>
+ </dl>
+ <p>가상 예시는 연습용입니다. 실측은 GenRank.com의 한 주 응답을 자체 집계합니다.</p>
+</dialog>
+<dialog id="preview" aria-labelledby="cardTitle">
+ <div class="previewTop"><h2 id="cardTitle">근거 카드</h2><button class="close" aria-label="닫기">×</button></div>
+ <img alt="교정문과 출처가 담긴 카드">
+ <p id="imageError" role="alert" hidden>이미지를 만들 수 없습니다. 아래 텍스트를 선택해 복사하세요.</p>
+ <a download="교정문.png">PNG 다운로드</a>
+ <p id="saveTip">다운로드가 안 되면 이미지를 길게 누르거나 우클릭해 저장하세요.</p>
+ <details><summary>텍스트로 보기 · 직접 복사</summary><textarea aria-label="근거 카드 내용" rows="9" readonly></textarea></details>
+</dialog>
 <dialog id="manual"><button class="close" aria-label="닫기">×</button><h2>직접 복사하기</h2><textarea aria-label="문장과 근거" rows="10" readonly></textarea></dialog>
 </body>
 </html>

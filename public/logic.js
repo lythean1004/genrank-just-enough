@@ -7,13 +7,13 @@ const Proof = (() => {
       for (const e of row.entities) {
         if (e.id && e.name && !names.has(e.id)) names.set(e.id, e.name)
       }
-      for (const domain of new Set(row.domains || [])) {
+      for (const domain of new Set((row.domains || []).map(d => d?.toLowerCase()))) {
         if (domain) domains.set(domain, (domains.get(domain) || 0) + 1)
       }
     }
     const labels = [...names.values()]
     const items = [...names].map(([id, name], i) => ({
-      id, name, label: labels.indexOf(name) === labels.lastIndexOf(name) ? name : name + ' · ' + id.slice(0, 8),
+      id, name, label: labels.indexOf(name) === labels.lastIndexOf(name) ? name : name + ' · ' + id,
       count: data.rows.filter(r => !r.issue && r.entities.some(e => e.id === id)).length, i,
     })).sort((a,b) => b.count - a.count || a.i - b.i)
     return { items, domains: [...domains].sort((a,b) => b[1] - a[1]).map(d => d[0]) }
@@ -26,13 +26,16 @@ const Proof = (() => {
     const occurrence = entities.filter(e => id && e.id === id)
     const ranks = occurrence.map(e => e.rank).filter(Boolean)
     const first = id && heads.length === 1 && heads[0].id ? heads[0].id === id : null
-    const any = id && entities.length && entities.every(e => e.id) ? Boolean(occurrence.length) : null
+    // One matching ID proves presence. Absence needs a complete list.
+    const any = occurrence.length ? true : id && entities.length && entities.every(e => e.id) ? false : null
     const sources = domains?.map(d => d?.toLowerCase() || null)
     const cite = !domain || !sources ? null : sources.includes(domain.toLowerCase()) ? true :
       sources.includes(null) ? null : false
-    const order = ranks.length ? Math.min(...ranks) + '번째 언급' : any === true ? '언급 확인' :
+    const rank = ranks.length ? Math.min(...ranks) : null
+    const place = rank ? (['', '첫 번째', '두 번째', '세 번째', '네 번째'][rank] || rank + '번째') : ''
+    const order = place && !(rank === 1 && first === null) ? place + ' 언급' : any === true ? '언급 확인' :
       any === false ? '미언급' : '이름 확인 불가'
-    return { ...row, first, any, cite, order, headName: heads.length === 1 ? heads[0].name : '' }
+    return { ...row, first, any, cite, order, place, headName: heads.length === 1 ? heads[0].name : '' }
   }
 
   function tally(values) {
@@ -62,11 +65,78 @@ const Proof = (() => {
     })
     const filtered = displayed.filter(r => !r.skip)
     const result = tally(filtered.map(r => r.value))
-    const counter = filtered.find(r => r.value === false)
+    // A later mention shows exactly why "mentioned" and "mentioned first" differ.
+    const counter = (mode === 'first' && filtered.find(r => r.value === false && r.place && r.any)) ||
+      filtered.find(r => r.value === false)
     return { result, stats, rows: displayed, counter, joint }
   }
 
-  function compose(data, target, domain, mode, evaluation) {
+  // The headline refers to the full scope, even when some records are unreadable.
+  // A claim holds only if it survives every possible resolution of those records.
+  function judge(t, choice = 'all', unit = '곳') {
+    const {total, yes, unknown, valid} = t
+    const upper = yes + unknown
+    const majority = Math.floor(total / 2) + 1
+    const exact = /^(0|[1-9]\d*)$/.test(choice) && Number(choice) <= total
+    const key = exact ? String(choice) : choice === 'majority' ? 'majority' : 'all'
+    const threshold = exact ? Number(choice) : key === 'majority' ? majority : total
+    const label = exact ? threshold + unit : key === 'majority' ? '과반' : '모두'
+    const status = !valid ? 'none' :
+      upper < threshold || (exact && yes > threshold) ? 'reject' :
+      yes >= threshold && (!exact || !unknown) ? 'accept' : 'uncertain'
+    const verdict = { none: '판단 보류', accept: '수량 일치', reject: '수정 필요', uncertain: '판단 보류' }[status]
+    const range = unknown ? yes + '~' + upper + unit : yes + unit
+    const rule = key === 'majority' ? '과반 기준 ' + majority + unit + ' 이상' : ''
+    return { key, label, status, verdict, threshold, upper, range, rule }
+  }
+
+  // Keep a selection across weeks only by identity. Same spelling is not sufficient.
+  function selectionFor(catalog, previous) {
+    const {items, domains} = catalog
+    const selected = items.find(item => item.id === previous?.id)
+    const item = selected || items[0]
+    const domain = domains.includes(previous?.domain) ? previous.domain : domains[0]
+    const notices = []
+    if (previous?.id && !selected) notices.push('이 주에 이전 이름이 없어 ' +
+      (item ? '‘' + item.label + '’로 바꿨습니다.' : '사이트 인용만 표시합니다.'))
+    if (previous?.domain && domain !== previous.domain && previous.mode === 'cite') {
+      notices.push('이 주에 이전 사이트가 없어 ' + (domain ? '대신 ' + domain + ' 인용을 표시합니다.' : '첫 언급을 표시합니다.'))
+    }
+    const mode = !item || (previous?.mode === 'cite' && domain) ? 'cite' : previous?.mode === 'any' ? 'any' : 'first'
+    return { id: item?.id || '', domain: domain || '', mode,
+      within: !!(selected && domain && previous.within), choice: previous?.choice ?? 'all', notices }
+  }
+
+  function evidence(evaluation, claim, mode, target, domain) {
+    const {result: t, rows, counter, joint} = evaluation
+    const unit = joint ? '개' : '곳'
+    if (claim.status === 'none') return { title: '판단 보류', message: '판독 가능한 자료가 없습니다. 다른 기준이나 주를 선택하세요.' }
+    if (claim.key === 'all' && counter) {
+      let message
+      if (mode === 'first') {
+        const head = counter.headName ? '‘' + counter.headName + '’' : '다른 이름'
+        message = counter.name + '의 답변에서 첫 번째는 ' + head +
+          (counter.place ? ', ' + counter.place + '는 ‘' + target + '’' : '') + '입니다.'
+      } else if (mode === 'any') message = counter.name + '의 목록에는 ‘' + target + '’ 언급이 없습니다.'
+      else message = counter.name + '의 답변에는 ' + domain + ' 인용 기록이 없습니다.'
+      return { title: '반례 한 건', message, row: counter }
+    }
+    const unknown = rows.find(r => !r.skip && r.value === null)
+    const basis = claim.rule ? claim.rule + '. ' : ''
+    const count = t.total + unit + ' 중 ' + t.yes + unit + ' 일치'
+    if (unknown) {
+      const message = basis + count + ', ' + t.unknown + unit + ' 확인 불가. 가능한 수는 ' + claim.range +
+        '입니다. (' + unknown.name + ' · ' + unknown.why + ')'
+      return { title: '판정 근거', message, row: unknown }
+    }
+    const message = claim.key === 'all' ?
+      (joint ? '언급이 확인된 답변 ' + t.total + '개에서 인용 기록을 모두 확인했습니다.' :
+        'AI ' + t.total + '곳의 답변이 모두 조건에 맞습니다.') :
+      basis + count + ', ' + t.no + unit + ' 불일치.'
+    return { title: '판정 근거', message }
+  }
+
+  function compose(data, target, domain, mode, evaluation, choice = 'all') {
     const { result: t, stats, joint } = evaluation
     const topic = mode === 'cite' ? domain : target
     const verb = {first:'첫 언급', any:'언급', cite:'인용'}[mode]
@@ -74,9 +144,13 @@ const Proof = (() => {
     const subject = context + ' ' + t.total + (joint ? '개' : '곳')
     const object = '‘' + topic + '’'
     const action = mode === 'first' ? '가장 먼저 언급했다' : mode === 'any' ? '언급했다' : '인용했다'
-    const syllable = (topic || '').charCodeAt((topic || '').length - 1) - 44032
+    // Parenthetical disambiguators remain visible but do not govern the particle.
+    const spoken = (topic || '').replace(/\s+\([^()]+\)$/, '')
+    const syllable = spoken.charCodeAt(spoken.length - 1) - 44032
     const marker = syllable >= 0 && syllable <= 11171 ? (syllable % 28 ? '을' : '를') : null
     const measure = joint ? '개' : '곳'
+    const claim = judge(t, choice, measure)
+    const proof = evidence(evaluation, claim, mode, target, domain)
     const count = t.state === 'all' ? t.valid + measure + ' 모두' : t.valid + measure + ' 중 ' + t.yes + measure
     const who = (t.unknown ? '판독 가능한 AI ' : 'AI ') + count
     let sentence
@@ -97,10 +171,17 @@ const Proof = (() => {
     const detail = '전체 AI ' + data.rows.length + '곳 · ' + (joint ? '언급 확인 ' + t.total + '개 · 언급 미상 ' + stats.any.unknown + '개 · ' : '') +
       '판독 ' + t.valid + measure + ' · ' + (joint ? '인용 ' : '') + '확인 불가 ' + t.unknown + measure
     const caution = mode === 'cite' ? '인용은 답변 단위이며 특정 이름을 뒷받침한다는 뜻은 아닙니다.' : ''
-    const date = (data.demo ? '예시 주 ' : '측정 주 ') + data.week
-    const lines = [source, date, '질문  ' + data.question, sentence, detail, caution, link].filter(Boolean)
-    return { subject, object, verb, sentence, detail, source, link, caution, date, text: lines.join('\n') }
+    const date = (data.demo ? '예시 주 ' : '측정 주 ') + data.week +
+      (data.retired ? ' · 현재 종료된 질문' : '')
+    const decision = (joint ? '언급 내 인용' : verb) + ' · ‘' + claim.label + '’ ' + claim.verdict
+    const rationale = proof.title + '  ' + proof.message
+    const countText = s => s.valid ? s.yes + '/' + s.valid : '판독 불가'
+    const comparison = mode === 'cite' ? '' :
+      '첫 언급 ' + countText(stats.first) + '   ·   언급 ' + countText(stats.any)
+    const lines = [source, date, '질문  ' + data.question, sentence, comparison, detail, decision, rationale, caution, link].filter(Boolean)
+    return { subject, object, verb, sentence, detail, source, link, caution, date, question: data.question,
+      claim, decision, proof, rationale, comparison, text: lines.join('\n') }
   }
-  return { catalog, check, tally, evaluate, compose }
+  return { catalog, check, tally, evaluate, judge, selectionFor, compose }
 })()
 if (typeof module !== 'undefined') module.exports = Proof

@@ -1,22 +1,50 @@
 'use strict'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
+import { restoreEdition } from './cache.mjs'
 
 const base = 'https://www.genrank.com/api/v2'
 const assets = new Map([
   ['/', 'text/html'], ['/index.html', 'text/html'], ['/style.css','text/css'],
   ['/demo.js','text/javascript'], ['/logic.js','text/javascript'], ['/app.js','text/javascript'],
+  ['/card.js','text/javascript'],
+  ['/headline.js','text/javascript'],
   ['/mark.svg','image/svg+xml'],
 ])
 const problem = (status, message, retry = 0) => Object.assign(new Error(message), { status, retry, safe: true })
 const absent = () => problem(404, '이 측정 주에 공개된 결과가 없습니다. 다른 측정 주를 골라 주세요.')
 const invalid = () => problem(502, '기준 주나 응답 구성이 일치하지 않아 계산을 멈췄습니다.')
-const sunday = value => /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+const sunday = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   new Date(value).getUTCDay() === 0 && new Date(value).toISOString().startsWith(value)
 const clean = v => typeof v === 'string' ? v.trim() : ''
 
+// Only these numeric counters are useful to the operator. Keep them off the public API.
+export function readQuota(headers) {
+  const number = name => {
+    const value = headers.get(name)
+    return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null
+  }
+  const count = prefix => ({limit:number(prefix + '-Limit'), remaining:number(prefix + '-Remaining')})
+  return {
+    minute: count('X-RateLimit'), day: count('X-Quota'), month: count('X-Quota-Month'),
+    reset: number('X-RateLimit-Reset'),
+  }
+}
+
+function resumeAt(quota, time) {
+  const kst = 9 * 3600000
+  const date = new Date(time + kst)
+  const y = date.getUTCFullYear(), m = date.getUTCMonth()
+  if (quota.month.remaining === 0) return Date.UTC(y,m+1,1) - kst
+  if (quota.day.remaining === 0) return Date.UTC(y,m,date.getUTCDate()+1) - kst
+  if (quota.minute.remaining === 0) return quota.reset * 1000 > time ? quota.reset * 1000 : time + 60000
+  return 0
+}
+
 // One process per deployment. Keep only projected data in the cache.
-export function createReader({ key, scope, questions, project, request = fetch, now = Date.now }) {
+const runsTTL = 6 * 3600000, editionTTL = 7 * 86400000
+const editionPath = (slug, week) => '/questions/' + slug + '/results?language=ko&week=' + week
+export function createReader({ key, scope, questions, project, request = fetch, now = Date.now, onQuota, saved, persist }) {
   const cache = new Map()
   const waiting = new Map()
   const recent = []
@@ -24,6 +52,40 @@ export function createReader({ key, scope, questions, project, request = fetch, 
   let pausedUntil = 0
   let pauseStatus = 429
   const enabled = Boolean(clean(key))
+  const runsPath = '/runs?language=ko&scope=' + scope + '&weeks=12'
+  const start = now()
+  if (enabled && saved?.scope === scope && saved.version === 1) {
+    if (Number.isSafeInteger(saved.pausedUntil) && saved.pausedUntil > start && saved.pausedUntil <= start + 32 * 86400000) {
+      pausedUntil = saved.pausedUntil
+      pauseStatus = saved.pauseStatus === 503 ? 503 : 429
+    }
+    if (Array.isArray(saved.recent)) recent.push(...saved.recent.filter(t =>
+      Number.isSafeInteger(t) && t > start - 60000 && t <= start).sort((a,b) => a-b).slice(-10))
+    const {dates, until} = saved.weeks || {}
+    if (Number.isSafeInteger(until) && until > start && until <= start + runsTTL &&
+        Array.isArray(dates) && dates.length && dates.length <= 12 && dates.every(sunday) &&
+        dates.every((date,i) => !i || date < dates[i-1])) {
+      cache.set(runsPath, {value:{enabled, dates:[...dates], questions}, until})
+    }
+    if (Array.isArray(saved.editions)) for (const item of saved.editions) {
+      const data = item?.value
+      if (!Number.isSafeInteger(item?.until) || item.until <= start || item.until > start + editionTTL ||
+          !questions.some(q => q.slug === data?.slug) || !sunday(data.week)) continue
+      const value = restoreEdition(data)
+      if (value) cache.set(editionPath(value.slug,value.week), {value, until:item.until})
+    }
+  }
+
+  async function save() {
+    const weeks = cache.get(runsPath)
+    const editions = [...cache.values()].filter(item => item.value?.rows && item.until > now())
+    try {
+      await persist({version:1, scope, pausedUntil, pauseStatus, recent:[...recent], editions,
+        weeks:weeks?.value && {dates:weeks.value.dates, until:weeks.until}})
+    } catch {
+      console.warn('측정값을 파일에 저장하지 못해 메모리에서만 재사용합니다.')
+    }
+  }
 
   async function get(path, lifetime, projectBody) {
     const cached = cache.get(path)
@@ -47,13 +109,23 @@ export function createReader({ key, scope, questions, project, request = fetch, 
           headers: { Authorization: 'Bearer ' + key.trim() },
           signal: AbortSignal.timeout(9000), redirect: 'error',
         })
+        const quota = readQuota(res.headers)
+        onQuota?.(quota)
+        const resume = resumeAt(quota, now())
+        if (resume > pausedUntil) {
+          pausedUntil = resume
+          pauseStatus = 429
+        }
         if (res.status === 401 || res.status === 403) throw problem(503, '서버의 API 인증 설정을 확인해 주세요.')
         if (res.status === 429 || res.status === 503) {
           const seconds = Number.parseInt(res.headers.get('Retry-After'), 10)
           const delay = seconds > 0 ? seconds : 60
-          pausedUntil = now() + delay * 1000
-          pauseStatus = res.status
-          throw problem(res.status, res.status === 429 ? '조회 한도에 도달했습니다.' : '원본 서비스가 응답을 준비 중입니다.', delay)
+          const retryAt = now() + delay * 1000
+          if (retryAt >= pausedUntil) {
+            pausedUntil = retryAt
+            pauseStatus = res.status
+          }
+          throw problem(res.status, res.status === 429 ? '조회 한도에 도달했습니다.' : '원본 서비스가 응답을 준비 중입니다.', Math.ceil((pausedUntil - now()) / 1000))
         }
         if (res.status === 404) throw absent()
         if (!res.ok) throw invalid()
@@ -75,6 +147,8 @@ export function createReader({ key, scope, questions, project, request = fetch, 
           cache.set(path, { error, until: now() + error.retry * 1000 })
         }
         throw error
+      } finally {
+        if (persist) await save()
       }
     })
     chain = task.catch(() => {})
@@ -84,7 +158,7 @@ export function createReader({ key, scope, questions, project, request = fetch, 
 
   async function weeks() {
     if (!enabled) return { enabled: false }
-    return get('/runs?language=ko&scope=' + scope + '&weeks=12', 6 * 3600000, data => {
+    return get(runsPath, runsTTL, data => {
       if (!Array.isArray(data.runs)) throw invalid()
       const completed = data.runs.filter(r => r.status === 'completed' && r.scope === scope &&
         (r.language === 'ko' || r.language === null) && sunday(r.week_start)).map(r => r.week_start)
@@ -99,7 +173,7 @@ export function createReader({ key, scope, questions, project, request = fetch, 
     if (!questions.some(q => q.slug === slug) || !sunday(week) || !(await weeks()).dates.includes(week)) {
       throw problem(400, '목록에서 완료된 측정 주와 질문을 선택해 주세요.')
     }
-    return get('/questions/' + slug + '/results?language=ko&week=' + week, 7 * 86400000, d => {
+    return get(editionPath(slug,week), editionTTL, d => {
       if (d.week_start === null) throw absent()
       if (d.week_start !== week || d.meta.week_start !== week || d.question?.slug !== slug ||
           !clean(d.question.text) || !Array.isArray(d.models) || !Array.isArray(d.responses) ||
@@ -122,7 +196,7 @@ export function createReader({ key, scope, questions, project, request = fetch, 
         })) : []
         return { ...row, ...project(entities, r) }
       })
-      return { slug, week, question: clean(d.question.text), rows, demo: false }
+      return { slug, week, question: clean(d.question.text), retired: d.question.status === 'retired', rows, demo: false }
     })
   }
   return { weeks, edition }
