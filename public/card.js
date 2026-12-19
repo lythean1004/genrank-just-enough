@@ -105,6 +105,13 @@ const ProofCard = (() => {
     ctx.fill(new Path2D('M9 15h12v11l-8 9H8l7-9H9zm18 0h12v11l-8 9h-5l7-9h-6z'))
     ctx.restore()
     ctx.textBaseline = 'top'
+    ctx.save()
+    ctx.textAlign = 'right'
+    ctx.font = '700 36px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
+    ctx.fillStyle = report.link ? muted : '#86560b'
+    const kind = report.weeks ? '주간 비교' : '제목 교정'
+    ctx.fillText((report.link ? '실측' : '가상 예시') + '  /  ' + kind, width-padding, padding+8)
+    ctx.restore()
     for (const line of plan.lines) {
       ctx.font = line.font
       ctx.fillStyle = line.color

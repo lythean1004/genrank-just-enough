@@ -7,6 +7,8 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env.local server.mjs",
-    "test": "node --test"
+    "test": "node --test \"test/*.test.cjs\" \"test/*.test.mjs\"",
+    "smoke": "node --test test/server.test.mjs",
+    "check-editions": "node scripts/check-editions.mjs"
   }
 }

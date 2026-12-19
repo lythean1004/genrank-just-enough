@@ -19,6 +19,10 @@ export async function openCache(file = fileURLToPath(new URL('./.cache/genrank-v
   return {saved, persist}
 }
 
+export function methodVersion(value) {
+  return typeof value === 'string' && /^[1-9]\d{0,3}(?:\.\d{1,4}){0,2}$/.test(value) ? value : null
+}
+
 // Rebuild a fresh projection, never forward unknown fields from a saved file.
 export function restoreEdition(data) {
   const valid = v => typeof v === 'string' && v.trim() === v && v !== ''
@@ -39,5 +43,8 @@ export function restoreEdition(data) {
     if (domains !== null && (!Array.isArray(domains) || domains.some(d => d !== null && !valid(d)))) return
     rows.push({...header, entities:entities.map(({id,name,rank}) => ({id,name,rank})), domains})
   }
-  return {slug:data.slug, week:data.week, question:data.question, retired:data.retired, rows, demo:false}
+  // Old projections discarded the version. Refresh them once without losing quota pauses.
+  if (!Object.hasOwn(data,'methodology_version')) return
+  return {slug:data.slug, week:data.week, question:data.question, retired:data.retired, rows, demo:false,
+    methodology_version:methodVersion(data.methodology_version)}
 }

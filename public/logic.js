@@ -16,7 +16,10 @@ const Proof = (() => {
       id, name, label: labels.indexOf(name) === labels.lastIndexOf(name) ? name : name + ' · ' + id,
       count: data.rows.filter(r => !r.issue && r.entities.some(e => e.id === id)).length, i,
     })).sort((a,b) => b.count - a.count || a.i - b.i)
-    return { items, domains: [...domains].sort((a,b) => b[1] - a[1]).map(d => d[0]) }
+    return {
+      items, domains: [...domains].sort((a,b) => b[1] - a[1]).map(d => d[0]),
+      population: (id,domain,mode,within) => evaluate(data,id,domain,mode,within).result,
+    }
   }
 
   function check(row, id, domain) {
@@ -136,7 +139,12 @@ const Proof = (() => {
     return { title: '판정 근거', message }
   }
 
-  function compose(data, target, domain, mode, evaluation, choice = 'all', format = 'body') {
+  function scopeFor(evaluation, readableOnly) {
+    if (!readableOnly) return evaluation
+    const rows = evaluation.rows.filter(row => typeof row.value === 'boolean')
+    return {...evaluation, rows, result:tally(rows.map(row=>row.value))}
+  }
+  function compose(data, target, domain, mode, evaluation, choice = 'all', format = 'body', readableOnly = false) {
     const { result: t, stats, joint } = evaluation
     const topic = mode === 'cite' ? domain : target
     const verb = {first:'첫 언급', any:'언급', cite:'인용'}[mode]
@@ -149,8 +157,15 @@ const Proof = (() => {
     const syllable = spoken.charCodeAt(spoken.length - 1) - 44032
     const marker = syllable >= 0 && syllable <= 11171 ? (syllable % 28 ? '을' : '를') : null
     const measure = joint ? '개' : '곳'
-    const claim = judge(t, choice, measure)
-    const proof = evidence(evaluation, claim, mode, target, domain)
+    const scoped = scopeFor(evaluation,readableOnly)
+    const claim = judge(scoped.result, choice, measure)
+    const proof = evidence(scoped, claim, mode, target, domain)
+    const full = judge(t,'majority',measure)
+    const scopeNote = readableOnly ? '판독한 ' + t.valid + measure + ' 기준입니다. ' +
+      (joint ? '언급 확인 답변 ' : '전체 AI ') + t.total + measure + ' 중 가능한 수는 ' +
+      full.range + '입니다. ' + (full.status === 'accept' ? '과반이 확실합니다.' :
+        full.status === 'reject' ? '과반에 못 미칩니다.' : '과반 판단 보류.') : ''
+    if (scopeNote) proof.message += ' ' + scopeNote
     const count = t.state === 'all' ? t.valid + measure + ' 모두' : t.valid + measure + ' 중 ' + t.yes + measure
     const who = (t.unknown ? '판독 가능한 AI ' : 'AI ') + count
     let sentence
@@ -171,24 +186,25 @@ const Proof = (() => {
       const lead = joint ? headlineScope + count : who
       sentence = lead + ', ' + object + ' ' + verb
     }
-    const alternative = mode === 'first' && claim.status === 'reject' && claim.threshold > 0 &&
+    const alternative = !readableOnly && mode === 'first' && claim.status === 'reject' && claim.threshold > 0 &&
       judge(stats.any,claim.key).status === 'accept' ? '‘' + claim.label + '’은 순서와 관계없이 언급한 수와 맞습니다.' : ''
-    const source = data.demo ? '가상 예시 · 실제 측정 결과 아님' : '출처: GenRank.com'
+    const source = data.demo ? '가상 예시 · 실제 측정 결과 아님' :
+      '출처: GenRank.com' + (data.methodology_version ? ' · 측정 방식 v' + data.methodology_version : '')
     const link = data.demo ? '' : 'https://www.genrank.com/ko-kr/q/' + data.slug
     const detail = '전체 AI ' + data.rows.length + '곳 · ' + (joint ? '언급 확인 ' + t.total + '개 · 언급 미상 ' + stats.any.unknown + '개 · ' : '') +
       '판독 ' + t.valid + measure + ' · ' + (joint ? '인용 ' : '') + '확인 불가 ' + t.unknown + measure
     const caution = mode === 'cite' ? '인용은 답변 단위이며 특정 이름을 뒷받침한다는 뜻은 아닙니다.' : ''
     const date = (data.demo ? '예시 주 ' : '측정 주 ') + data.week +
       (data.retired ? ' · 현재 종료된 질문' : '')
-    const decision = (joint ? '언급 내 인용' : verb) + ' · ‘' + claim.label + '’ ' + claim.verdict
+    const decision = (readableOnly ? '판독 범위 · ' : '') + (joint ? '언급 내 인용' : verb) + ' · ‘' + claim.label + '’ ' + claim.verdict
     const rationale = proof.title + '  ' + proof.message
     const countText = s => s.valid ? s.yes + '/' + s.valid : '판독 불가'
     const comparison = mode === 'cite' ? '' :
       '첫 언급 ' + countText(stats.first) + '   ·   언급 ' + countText(stats.any)
     const lines = [source, date, '질문  ' + data.question, sentence, comparison, detail, decision, rationale, caution, link].filter(Boolean)
     return { subject, object, verb, sentence, detail, source, link, caution, date, question: data.question,
-      claim, decision, proof, rationale, comparison, alternative, text: lines.join('\n') }
+      claim, decision, proof, rationale, comparison, alternative, scopeNote, text: lines.join('\n') }
   }
-  return { catalog, check, tally, evaluate, judge, selectionFor, compose }
+  return { catalog, check, tally, evaluate, judge, scopeFor, selectionFor, compose }
 })()
 if (typeof module !== 'undefined') module.exports = Proof

@@ -5,6 +5,17 @@ const WeekReview = (() => {
   function previous(dates, week) {
     return dates.filter(d => d < week).sort().at(-1)
   }
+  function compatibility(before, after) {
+    if (before.demo && after.demo) return ''
+    const versions = [before,after].map(d=>d.methodology_version)
+    if (versions.some(v=>typeof v !== 'string' || !/^[1-9]\d{0,3}(?:\.\d{1,4}){0,2}$/.test(v))) {
+      return '측정 방식 버전을 확인할 수 없어 각 주의 결과만 표시합니다.'
+    }
+    const [a,b] = versions.map(v=>Number(v.split('.')[0]))
+    // GenRank API v2 explicitly treats editions 4.x–6.x as continuing into 7.x.
+    if (a===b || ([4,5,6].includes(a) && b===7)) return ''
+    return '측정 방식이 달라 두 주의 증감을 해석할 수 없습니다. 각 주의 결과만 표시합니다.'
+  }
   function cell(row, mode) {
     if (!row) return {label:'측정 대상 아님'}
     if (row.issue) return {label:row.issue}
@@ -27,7 +38,7 @@ const WeekReview = (() => {
     return '언급은 ' + describe(a.any.yes,b.any.yes) + ', 첫 언급은 ' + describe(a.first.yes,b.first.yes) + '.'
   }
   function compare(older, current, selection) {
-    const {mode,id,domain,within,choice} = selection
+    const {mode,id,domain,within,choice,readableOnly} = selection
     const joint = mode === 'cite' && within
     const needsName = mode !== 'cite' || joint
     const unit = joint ? '개' : '곳'
@@ -44,21 +55,24 @@ const WeekReview = (() => {
     const label = choice === 'all' ? '모두' : choice === 'majority' ? '과반' : choice + unit
     const target = !needsName ? domain : names[1].label + (joint ? ' · ' + domain : '')
     const alias = needsName && names[0].label !== names[1].label ? '이전 주의 이름은 ‘' + names[0].label + '’입니다.' : ''
-    const scope = target + ' · ' + metric + ' · ‘' + label + '’'
+    const scope = target + ' · ' + metric + (readableOnly ? ' · 판독 범위' : '') + ' · ‘' + label + '’'
+    const restriction = compatibility(older,current)
     const weeks = [older,current].map(data => {
       const review = proof.evaluate(data,id,domain,mode,within)
       const {result:t} = review
       // Keep the requested number even when fewer models were measured in an earlier week.
-      const claim = /^\d+$/.test(choice) && Number(choice) > t.total
-        ? {status:'none',verdict:'대상 수 초과'} : proof.judge(t,choice,unit)
+      const base = proof.scopeFor(review,readableOnly).result
+      const claim = /^\d+$/.test(choice) && Number(choice) > base.total
+        ? {status:'none',verdict:'대상 수 초과'} : proof.judge(base,choice,unit)
       const count = t.valid ? t.yes + ' / ' + t.valid : '판독 불가'
       const detail = '대상 ' + t.total + unit + ' · 미상 ' + t.unknown + unit +
+        (!data.demo && data.methodology_version ? ' · v' + data.methodology_version : '') +
         (joint && review.stats.any.unknown ? ' · 언급 미상 ' + review.stats.any.unknown + '개 제외' : '')
       const date = data.week + (data.retired ? ' · 질문 종료' : '')
       return {date, count, detail, claim, rows:review.rows, stats:review.stats}
     })
     const maps = weeks.map(w => new Map(w.rows.map(r => [r.model,r])))
-    const rows = [...new Set([...maps[1].keys(), ...maps[0].keys()])].map(model => {
+    const rows = restriction ? [] : [...new Set([...maps[1].keys(), ...maps[0].keys()])].map(model => {
       const [a,b] = maps.map(map => map.get(model))
       const from = cell(a,mode), to = cell(b,mode)
       const paired = from.value !== undefined && to.value !== undefined
@@ -68,11 +82,12 @@ const WeekReview = (() => {
     }).sort((a,b) => Number(b.changed)-Number(a.changed))
     const pairs = rows.filter(r => r.paired)
     const changed = pairs.filter(r => r.changed).length
-    const insight = trend(weeks,maps.every(map=>map.size === rows.length),mode)
-    const summary = !pairs.length ? '두 주 모두 판독할 수 있는 공통 AI가 없습니다.' :
+    const insight = restriction ? '' : trend(weeks,maps.every(map=>map.size === rows.length),mode)
+    const summary = restriction || (!pairs.length ? '두 주 모두 판독할 수 있는 공통 AI가 없습니다.' :
       '두 주 모두 판독한 AI ' + pairs.length + '곳 중 ' +
-      (changed ? changed + '곳의 ' + metric + ' 여부가 바뀌었습니다.' : metric + ' 여부가 바뀐 곳은 없습니다.')
-    const hint = '분모는 판독한 수입니다. 수량은 각 주의 전체 대상을 기준으로 판정합니다.'
+      (changed ? changed + '곳의 ' + metric + ' 여부가 바뀌었습니다.' : metric + ' 여부가 바뀐 곳은 없습니다.'))
+    const hint = readableOnly ? '각 주에서 판독한 답변만 대상으로 판정합니다. 미상인 답변은 제외합니다.' :
+      '분모는 판독한 수입니다. 수량은 각 주의 전체 대상을 기준으로 판정합니다.'
     const source = current.demo ? '가상 예시 · 실제 측정 결과 아님' : '출처: GenRank.com'
     const link = current.demo ? '' : 'https://www.genrank.com/ko-kr/q/' + current.slug
     const caution = mode === 'cite' ? '같은 답변에 인용된 사이트가 특정 이름을 뒷받침하는지는 알 수 없습니다.' : ''
@@ -80,7 +95,7 @@ const WeekReview = (() => {
     const text = [source, current.question, scope, alias,
       ...weeks.map(w=>[w.date,w.count,w.detail,w.claim.verdict].join(' · ')), insight, summary, hint,
       ...modelLines, caution, link].filter(Boolean).join('\n')
-    return {question:current.question, scope, weeks, rows, modelLines, insight, summary, alias, hint, link, source, caution, text}
+    return {question:current.question, scope, weeks, rows, modelLines, restriction, insight, summary, alias, hint, link, source, caution, text}
   }
   return {previous,compare}
 })()

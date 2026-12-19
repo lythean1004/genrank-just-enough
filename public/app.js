@@ -16,6 +16,11 @@ function showChanges(messages) {
   $('changeNote').textContent = messages.join(' ')
   $('changeNote').hidden = !messages.length
 }
+function updatePickers() {
+  for (const field of ['question','target']) {
+    $(field+'Text').textContent = $(field).selectedOptions[0]?.text || '선택 대기 중'
+  }
+}
 function renderEvidence(review, report, domain, within, id) {
   const {rows, joint} = review
   const {proof} = report
@@ -87,18 +92,20 @@ function renderEvidence(review, report, domain, within, id) {
 function refresh(choice = $('claim').value || 'all', messages = [], entered = null) {
   const { data, mode, catalog } = state
   if (!data) return
+  updatePickers()
   const id = $('target').value, domain = $('domain').value
   const target = catalog.items.find(e => e.id === id)?.label || '이름 없음'
   const within = $('within').checked
   const review = Proof.evaluate(data, id, domain, mode, within)
   const { result: t, rows, joint } = review
-  const report = Proof.compose(data, target, domain, mode, review, choice, state.format)
+  const readableOnly = !!entered?.readableOnly
+  const report = Proof.compose(data, target, domain, mode, review, choice, state.format, readableOnly)
   const {claim} = report
   state.entered = entered
   const unit = joint ? '개' : '곳'
   if (choice !== claim.key && t.total) messages.push('선택한 숫자가 대상 수보다 커서 ‘모두’로 바꿨습니다.')
   showChanges(messages)
-  state.selection = { id, domain, mode, within, choice: claim.key, slug: data.slug, demo: data.demo }
+  state.selection = { id, domain, mode, within, readableOnly, choice: claim.key, slug: data.slug, demo: data.demo }
   state.report = report
   const scope = unit + t.total
   if ($('claim').dataset.scope !== scope) {
@@ -126,7 +133,8 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   $('particle').textContent = ''
   $('object').textContent = t.total ? report.object + ' ' + report.verb : ''
   $('manualStatus').hidden = !state.originalInput
-  $('manualStatus').querySelector('span').textContent = entered ? '직접 입력한 제목입니다. 아래 기준을 바꿔 비교해 보세요.' : '다른 조건으로 비교 중입니다.'
+  $('manualStatus').querySelector('span').textContent = entered ? '직접 입력한 제목입니다. 아래 기준을 바꿔 비교해 보세요.' :
+    state.originalInput?.readableOnly ? '조건을 바꿔 미상 답변까지 포함한 전체 기준으로 검토합니다.' : '다른 조건으로 비교 중입니다.'
   $('restore').hidden = !!entered
   $('draft').classList.toggle('entered', Boolean(entered))
   if (entered) {
@@ -139,12 +147,14 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   $('write').querySelector('span').textContent = entered ? '제목 다시 편집' : '제목 직접 입력'
   $('marked').hidden = !t.total
   $('draft').dataset.state = claim.status
-  $('verdict').textContent = claim.verdict
+  $('verdict').textContent = (readableOnly ? '판독 범위 · ' : '') + claim.verdict
   $('verdict').dataset.state = claim.status
+  const proposed = t.unknown ? '판독 ' + t.yes + '/' + t.valid : t.yes + unit
+  $('revision').textContent = !t.valid ? '' : claim.status==='accept' ? '수량 확인' : claim.label + ' → ' + proposed
   $('alternative').hidden = !report.alternative
   $('alternative').querySelector('span').textContent = report.alternative
   $('copyText').querySelector('span').textContent = state.format === 'title' ? '제목과 근거 복사' : '본문과 근거 복사'
-  $('limit').textContent = [claim.rule, t.unknown && t.valid ? '가능한 수 ' + claim.range : ''].filter(Boolean).join(' · ')
+  $('limit').textContent = report.scopeNote || [claim.rule, t.unknown && t.valid ? '가능한 수 ' + claim.range : ''].filter(Boolean).join(' · ')
   const match = report.sentence.match(/\d+(?:개|곳) 모두|중 (\d+(?:개|곳))/)
   if (match) {
     const focus = match[1] || match[0]
@@ -167,8 +177,10 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   if (report.link) $('source').href = report.link
   else $('source').removeAttribute('href')
   $('contestLink').hidden = !data.demo
-  $('case').hidden = data.demo || !state.live.dates.includes('2026-12-13') ||
-    (data.week === '2026-12-13' && data.slug === 'entertainment-best-general-4')
+  const dates = (data.demo ? mockEditions : state.live).dates
+  $('case').hidden = !!state.originalInput || !['2026-12-06','2026-12-13'].every(date=>dates.includes(date))
+  $('caseType').textContent = data.demo ? '가상 교정 연습' : '축제 실측 사례'
+  $('caseAmount').textContent = data.demo ? '‘과반’' : '‘3곳’'
 }
 function lock(message, error = false) {
   state.data = state.report = null
@@ -185,6 +197,7 @@ function lock(message, error = false) {
   $('target').disabled = true
   $('evidence').replaceChildren()
   $('target').replaceChildren()
+  updatePickers()
   $('case').hidden = true
   $('dataNote').textContent = ''
   $('contestLink').hidden = false
@@ -260,11 +273,24 @@ async function init() {
   }
 }
 $('example').onclick = () => state.demo && state.disconnected ? init() : changeSource(!state.demo || !state.live)
-$('case').onclick = () => {
-  state.selection = null
-  $('week').value = '2026-12-13'
-  $('question').value = 'entertainment-best-general-4'
-  loadEdition()
+$('case').onclick = async () => {
+  const demo = state.demo
+  const slug = demo ? 'fest' : 'entertainment-best-general-4'
+  if (state.data?.week !== '2026-12-13' || state.data?.slug !== slug) {
+    state.selection = null
+    $('week').value = '2026-12-13'
+    $('question').value = slug
+    const expected = state.seq + 1
+    await loadEdition()
+    if (state.seq !== expected || !state.data) return
+  }
+  const item = state.catalog.items.find(i=>i.name === (demo ? '노을빛 축제' : '인천 펜타포트 락 페스티벌'))
+  if (!item) return showChanges(['이 주에는 사례의 이름이 없습니다. 다른 이름을 선택해 주세요.'])
+  $('target').value = item.id
+  $('within').checked = false
+  state.mode = 'first'
+  refresh(demo ? 'majority' : '3')
+  compareWeeks()
 }
 $('retry').onclick = () => state.live ? loadEdition() : init()
 $('question').onchange = $('week').onchange = loadEdition
@@ -290,6 +316,20 @@ $('about').onclick = () => $('guide').showModal()
 function clearInputError() {
   $('editError').hidden = true
   $('inputTitle').removeAttribute('aria-invalid')
+  const input = $('inputTitle').value
+  const reading = $('reading')
+  reading.hidden = !input.trim()
+  if (reading.hidden) return
+  const parsed = Headline.parse(input,state.catalog,state.data.rows.length)
+  reading.classList.toggle('partial',!!parsed.error)
+  if (parsed.error) {
+    const hint = Headline.recognize(input,state.catalog)
+    reading.textContent = hint ? '입력에서 찾은 표현 · ' + hint : '아래 예시를 눌러 제목을 편집해 보세요.'
+  } else {
+    const name = state.catalog.items.find(i=>i.id===parsed.id)?.label
+    const mode = {first:'첫 언급',any:'언급',cite:'사이트 인용'}[parsed.mode]
+    reading.textContent = [name,parsed.domain,parsed.raw,mode,parsed.readableOnly?'판독 범위':''].filter(Boolean).join(' · ')
+  }
 }
 $('inputTitle').oninput = clearInputError
 $('write').onclick = () => {
@@ -310,9 +350,9 @@ $('write').onclick = () => {
     return b
   }))
   $('editorContext').textContent = report.date + ' · ' + data.question
+  input.value = entered?.text || (report.subject + ' ' + (report.claim.key==='all' ? '모두' : '중 ' + report.claim.label) +
+    ' ' + report.object + ' ' + report.verb)
   clearInputError()
-  const quantity = report.claim.key === 'all' ? '모두' : '중 ' + report.claim.label.replace(/개$/,'곳')
-  input.value = entered?.text || start + quantity + ' ' + report.object + ' ' + report.verb
   $('editor').showModal()
   input.select()
 }
@@ -335,7 +375,7 @@ function restoreTitle() {
   if (!result) return
   $('target').value = result.id
   $('domain').value = result.domain
-  $('within').checked = false
+  $('within').checked = !!result.within
   state.mode = result.mode
   refresh(result.choice, [], result)
 }
@@ -367,6 +407,8 @@ $('copyText').onclick = async () => {
 function renderComparison(result) {
   const {scope,weeks,rows,summary,hint,alias,source,link,caution} = result
   $('weekScope').textContent = scope
+  $('weekRows').hidden = !!result.restriction
+  $('periods').classList.toggle('independent',!!result.restriction)
   $('periods').replaceChildren(...weeks.map(w => {
     const item = textElement('div','','period')
     const verdict = textElement('b',w.claim.verdict)

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createReader, makeServer, readQuota } from '../adapter.mjs'
 import { options, loadGenRankKey } from '../source.mjs'
 import { once } from 'node:events'
+import { restoreEdition } from '../cache.mjs'
 
 const slug = options.questions[0].slug, scope = options.scope
 const week = '2026-12-13', region = scope === 'national' ? null : 'jeju'
@@ -40,6 +41,21 @@ test('한국어 완료 주만 선택하고 동시 요청을 합친다. 원문과
   assert.equal(calls.length,2)
   assert.ok(calls[0].includes('scope=' + scope))
   assert.ok(calls[1].endsWith('/' + slug + '/results?language=ko&week=' + week))
+})
+test('측정 방식의 누락·충돌을 보존하고 이전 캐시에서 버전을 추측하지 않는다', async () => {
+  for (const [update,expected] of [
+    [{methodology_version:'7.1'},'7.1'],
+    [{meta:{...meta,methodology_version:'7.0'}},'7.0'],
+    [{methodology_version:'7.0',meta:{...meta,methodology_version:'8.0'}},null],
+    [{methodology_version:'7.x'},null], [{},null],
+  ]) {
+    const d=await mock(update).reader.edition(slug,week)
+    assert.equal(d.methodology_version,expected)
+    assert.deepEqual(restoreEdition({...d,privatePayload:'discard'}),d)
+    assert.equal(restoreEdition({...d,methodology_version:'7.0 unexpected'}).methodology_version,null)
+    delete d.methodology_version
+    assert.equal(restoreEdition(d),undefined)
+  }
 })
 test('누락·중복·오류·다른 주의 답변을 세지 않는다', async () => {
   for (const [responses, issue] of [[[entry,entry],'응답 중복'],[[{...entry,week_start:'2026-12-06'}],'측정 주 불일치'],

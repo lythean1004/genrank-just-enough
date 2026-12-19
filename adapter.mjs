@@ -1,7 +1,7 @@
 'use strict'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { restoreEdition } from './cache.mjs'
+import { restoreEdition, methodVersion } from './cache.mjs'
 
 const base = 'https://www.genrank.com/api/v2'
 const assets = new Map([
@@ -197,7 +197,10 @@ export function createReader({ key, scope, questions, project, request = fetch, 
         })) : []
         return { ...row, ...project(entities, r) }
       })
-      return { slug, week, question: clean(d.question.text), retired: d.question.status === 'retired', rows, demo: false }
+      const version = methodVersion(d.methodology_version ?? d.meta.methodology_version)
+      const conflict = d.meta.methodology_version != null && methodVersion(d.meta.methodology_version) !== version
+      return { slug, week, question: clean(d.question.text), retired: d.question.status === 'retired',
+        methodology_version:conflict ? null : version, rows, demo: false }
     })
   }
   return { weeks, edition }
