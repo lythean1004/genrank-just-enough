@@ -234,3 +234,32 @@ export function makeServer(options) {
     }
   })
 }
+
+// Vercel runs the two public endpoints separately, without a writable project directory.
+// Share the same projection, allow lists and rate limits as the local application.
+export function makeApiHandler(route, options) {
+  const reader = createReader(options)
+  return async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    const send = (status, data) => {
+      res.statusCode = status
+      res.end(JSON.stringify(data))
+    }
+    if (req.method !== 'GET') return send(405, { error: 'GET 요청만 가능합니다.' })
+    try {
+      const params = new URL(req.url, 'https://localhost').searchParams
+      const result = route === 'weeks' ? await reader.weeks() :
+        await reader.edition(params.get('slug'), params.get('week'))
+      // These public results contain no user input or credentials. Never cache failures.
+      if (result.enabled !== false) {
+        const ttl = route === 'weeks' ? 900 : 21600
+        res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=' + ttl)
+      }
+      send(200, result)
+    } catch (error) {
+      if (error.safe && error.retry) res.setHeader('Retry-After', error.retry)
+      send(error.safe ? error.status : 500, { error: error.safe ? error.message : '요청을 처리할 수 없습니다.' })
+    }
+  }
+}

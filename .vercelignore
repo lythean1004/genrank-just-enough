@@ -1,0 +1,14 @@
+# Only application source is needed for CLI deployments.
+*
+!api
+!api/*.mjs
+!public
+!public/*.js
+!public/*.css
+!public/*.html
+!public/*.svg
+!adapter.mjs
+!cache.mjs
+!source.mjs
+!vercel.json
+!package.json
