@@ -7,6 +7,7 @@
 !public/*.css
 !public/*.html
 !public/*.svg
+!public/share-*.png
 !adapter.mjs
 !cache.mjs
 !source.mjs

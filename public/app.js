@@ -194,13 +194,17 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   if (report.link) $('source').href = report.link
   else $('source').removeAttribute('href')
   $('contestLink').hidden = !data.demo
-  const dates = (data.demo ? mockEditions : state.live).dates
-  $('case').hidden = !!state.originalInput || !['2026-12-06','2026-12-13'].every(date=>dates.includes(date))
-  $('caseType').textContent = data.demo ? '가상 교정 연습' : '축제 실측 사례'
-  $('caseAmount').textContent = data.demo ? '‘과반’' : '‘3곳’'
+  $('openFile').hidden=false
+  $('workSource').hidden=!report.link
+  if (report.link) {
+    $('workSource').href=report.link
+    $('workSource').textContent=data.week+' · GenRank.com 질문 ↗'
+  } else $('workSource').removeAttribute('href')
   $('openDesk').hidden=false
 }
 function lock(message, error = false) {
+  $('newsroom').hidden=true
+  $('seeFinding').onclick=$('nextFinding').onclick=null
   worksheet.clear()
   $('reading').textContent=''
   $('manual').querySelector('textarea').value=''
@@ -220,7 +224,7 @@ function lock(message, error = false) {
   $('evidence').replaceChildren()
   $('target').replaceChildren()
   updatePickers()
-  $('case').hidden = true
+  $('openFile').hidden = $('workSource').hidden = true
   $('dataNote').textContent = ''
   $('contestLink').hidden = false
 }
@@ -242,6 +246,11 @@ function changeSource(demo) {
   const config = demo ? mockEditions : state.live
   fill($('question'), config.questions.map(q => [q.slug, q.label]))
   fill($('week'), config.dates.map(w => [w, w.replaceAll('-','. ')]))
+  const story=$('story').dataset
+  if (!demo && config.questions.some(q=>q.slug===story.slug)) {
+    $('question').value=story.slug
+    state.selection={slug:story.slug,demo:false,id:story.id,mode:story.metric,choice:story.choice,within:false}
+  }
   $('mode').textContent = demo ? '가상 예시' : '실측 데이터'
   $('mode').dataset.demo = String(demo)
   $('example').querySelector('span').textContent = demo ? state.live || state.disconnected ? '실측 보기' : '예시 초기화' : '예시 보기'
@@ -272,6 +281,7 @@ async function loadEdition() {
     refresh(selected.choice, selected.notices)
     $('board').hidden = false
     $('notice').hidden = true
+    if (state.previousWeek) loadReplacements(data,state.previousWeek,seq)
   } catch (error) { if (seq === state.seq) lock(error.message, true) }
 }
 async function init() {
@@ -294,26 +304,10 @@ async function init() {
     }
   }
 }
-$('example').onclick = () => state.demo && state.disconnected ? init() : changeSource(!state.demo || !state.live)
-$('case').onclick = async () => {
-  const demo = state.demo
-  const slug = demo ? 'fest' : 'entertainment-best-general-4'
-  if (state.data?.week !== '2026-12-13' || state.data?.slug !== slug) {
-    state.selection = null
-    $('week').value = '2026-12-13'
-    $('question').value = slug
-    const expected = state.seq + 1
-    await loadEdition()
-    if (state.seq !== expected || !state.data) return
-  }
-  const item = state.catalog.items.find(i=>i.name === (demo ? '노을빛 축제' : '인천 펜타포트 락 페스티벌'))
-  if (!item) return showChanges(['이 주에는 사례의 이름이 없습니다. 다른 이름을 선택해 주세요.'])
-  $('target').value = item.id
-  $('within').checked = false
-  state.mode = 'first'
-  state.format = 'title'
-  refresh(demo ? 'majority' : '3')
-  compareWeeks()
+$('example').onclick = () => {
+  const result=state.demo && state.disconnected ? init() : changeSource(!state.demo || !state.live)
+  $('workbench').scrollIntoView({block:'start'})
+  return result
 }
 $('retry').onclick = () => state.live ? loadEdition() : init()
 $('question').onchange = $('week').onchange = loadEdition
@@ -377,6 +371,9 @@ $('write').onclick = () => {
     return b
   }))
   $('editorContext').textContent = report.date + ' · ' + data.question
+  $('editorSource').hidden=!report.link
+  if (report.link) $('editorSource').href=report.link
+  else $('editorSource').removeAttribute('href')
   input.value = currentDraft()
   clearInputError()
   $('editor').showModal()
@@ -434,7 +431,9 @@ $('copyText').onclick = async () => {
   feedback = setTimeout(() => $('toast').hidden = true, 2300)
 }
 
+let comparisonId=0
 function renderComparison(result) {
+  const currentId=comparisonId
   const {scope,weeks,rows,summary,hint,alias,source,link,caution} = result
   $('weekScope').textContent = scope
   $('weekRows').hidden = !!result.restriction
@@ -492,13 +491,66 @@ function renderComparison(result) {
   copy.onclick = async () => {
     if (await copyOrSelect(result.text)) copy.querySelector('span').textContent = '복사 완료'
   }
-  $('weekCard').onclick = () => showCard(result,$('weekCard'))
+  $('weekCard').onclick = () => showCard(result,$('weekCard'),()=>currentId===comparisonId)
   $('weekBody').hidden = false
   $('weekProgress').hidden = true
+}
+async function loadReplacements(data,week,seq) {
+  const area=$('newsroom')
+  const stamp=$('newsStamp')
+  stamp.textContent=(data.demo?'가상 예시 · ':'측정 주 ')+week+' → '+data.week
+  if (!data.demo) {
+    const a=textElement('a','GenRank.com 질문 ↗')
+    a.href=state.report.link
+    a.target='_blank'
+    a.rel='noopener'
+    stamp.append(' ',a)
+  }
+  const message=s=>{
+    $('newsHeadline').textContent=s
+    area.querySelector('.newsEntry').hidden=true
+    area.hidden=false
+  }
+  message('두 주의 언급 근거를 대조하고 있습니다.')
+  try {
+    const older=await fetchEdition(data.demo,data.slug,week)
+    if (seq!==state.seq) return
+    if (older.week!==week) return message('측정 주가 달라 근거 비교를 보류했습니다.')
+    state.older=older
+    const scan=WeekReview.replacements(older,data)
+    if (!scan) return message('질문이나 측정 조건이 달라 근거 비교를 보류했습니다.')
+    const {matches:notes,checked,held}=scan
+    const excluded=held?' · 판독 보류 '+held+'개':''
+    if (!checked) return message(held?'두 주의 공통 이름 '+held+'개 모두 판독이 불완전해 비교를 보류했습니다.':'두 주에서 동일한 이름과 식별자를 찾지 못했습니다.')
+    if (!notes.length) return message('공통 이름 '+checked+'개에서 언급 수가 같고 근거가 바뀐 사례는 없었습니다.'+excluded)
+    area.querySelector('.newsEntry').hidden=false
+    let index=0
+    function show() {
+      const note=notes[index]
+      $('newsHeadline').textContent='숫자는 맞고 근거가 바뀐 제목  '+(index+1)+' / '+notes.length+excluded
+      $('newsFinding').replaceChildren(
+        textElement('strong','‘'+note.label+'’ 언급은 두 주 모두 '+note.count+'곳'),
+        textElement('p','빠진 AI · '+note.out.join(', ')+'　 새로 언급 · '+note.added.join(', ')))
+      $('seeFinding').onclick=()=>{
+        comparisonId++
+        $('weekContext').textContent=(data.demo?'가상 예시 · ':'')+'“'+data.question+'”'
+        $('retryCompare').hidden=true
+        renderComparison(note.result)
+        $('weekly').showModal()
+        $('weekly').scrollTop=0
+      }
+    }
+    $('nextFinding').hidden=notes.length===1
+    $('nextFinding').onclick=()=>{index=(index+1)%notes.length;show()}
+    show()
+  } catch (error) {
+    if (seq===state.seq) message('근거 비교만 중단했습니다. '+error.message+' 측정 주 옆의 비교 버튼으로 다시 확인하세요.')
+  }
 }
 async function compareWeeks() {
   const {data,previousWeek} = state
   if (!data || !previousWeek) return
+  const currentId=++comparisonId
   const dialog = $('weekly')
   $('weekSource').hidden = true
   $('weekContext').textContent = (data.demo ? '가상 예시 · ' : '') + '“' + data.question + '”'
@@ -509,14 +561,14 @@ async function compareWeeks() {
   dialog.scrollTop = 0
   try {
     const older = state.older || await fetchEdition(data.demo,data.slug,previousWeek)
-    if (state.data !== data || !dialog.open) return
+    if (currentId!==comparisonId || state.data !== data || !dialog.open) return
     if (older.week !== previousWeek) throw new Error('요청한 주와 응답의 날짜가 다릅니다.')
     state.older = older
     const result = WeekReview.compare(older,data,state.selection)
     if (result.error) $('weekProgress').textContent = result.error
     else renderComparison(result)
   } catch (error) {
-    if (state.data !== data || !dialog.open) return
+    if (currentId!==comparisonId || state.data !== data || !dialog.open) return
     $('weekProgress').textContent = error.message + ' 현재 주의 교정안은 그대로 유지됩니다.'
     $('retryCompare').hidden = false
   }
@@ -528,6 +580,7 @@ $('preview').onclose = () => {
   previewUrl = null
   $('preview').querySelector('img').removeAttribute('src')
   $('preview').querySelector('a').removeAttribute('href')
+  $('cardSource').removeAttribute('href')
 }
 $('card').onclick = () => showCard(state.report,$('card'))
 async function showCard(report,button,isCurrent=()=>true) {
@@ -544,6 +597,8 @@ async function showCard(report,button,isCurrent=()=>true) {
   button.disabled = false
   if (!isCurrent() || current !== state.report || (report.weeks && !$('weekly').open)) return
   $('cardTitle').textContent = report.items ? '교정표 카드' : report.weeks ? '비교 카드' : '근거 카드'
+  $('cardSource').hidden=!report.link
+  if (report.link) $('cardSource').href=report.link
   const area = dialog.querySelector('textarea')
   area.value = report.text
   area.onfocus = () => area.select()
@@ -562,4 +617,6 @@ async function showCard(report,button,isCurrent=()=>true) {
   dialog.scrollTop = 0
 }
 const worksheet=initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSelect,fetchEdition,showCard})
+initPaperFile({state,$,textElement,copyOrSelect,fetchEdition})
+for (const el of document.querySelectorAll('.tools,.workbench,.storyButtons')) el.hidden=false
 init()

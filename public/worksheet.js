@@ -122,6 +122,9 @@ function initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSel
   }
   $('openDesk').onclick=()=>{
     $('deskContext').textContent=state.report.date+' · '+state.data.question
+    $('deskSource').hidden=!state.report.link
+    if (state.report.link) $('deskSource').href=state.report.link
+    else $('deskSource').removeAttribute('href')
     if (!sheet) count()
     dialog.showModal()
     if (!sheet) input.focus()

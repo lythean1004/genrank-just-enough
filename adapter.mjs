@@ -12,6 +12,11 @@ const assets = new Map([
   ['/desk.js','text/javascript'], ['/worksheet.js','text/javascript'],
   ['/compare.js','text/javascript'],
   ['/mark.svg','image/svg+xml'],
+  ['/manuscript.js','text/javascript'], ['/paper-file.js','text/javascript'],
+  ['/edition.css','text/css'],
+  ...['index','seoul-jazz','coupang-play','omniscient-reader'].flatMap(name=>[
+    ['/'+name+'.html','text/html'], ['/share-'+name+'.png','image/png'],
+  ]),
 ])
 const problem = (status, message, retry = 0) => Object.assign(new Error(message), { status, retry, safe: true })
 const absent = () => problem(404, '이 측정 주에 공개된 결과가 없습니다. 다른 측정 주를 골라 주세요.')
@@ -226,7 +231,8 @@ export function makeServer(options) {
       if (!assets.has(pathname)) return json(404, { error: '페이지가 없습니다.' })
       const name = pathname === '/' ? 'index.html' : pathname.slice(1)
       const body = await readFile(new URL('./public/' + name, import.meta.url))
-      res.writeHead(200, { 'Content-Type': assets.get(pathname) + '; charset=utf-8' })
+      const type=assets.get(pathname)
+      res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type+'; charset=utf-8' : type })
       res.end(body)
     } catch (e) {
       if (e.safe && e.retry) res.setHeader('Retry-After', e.retry)

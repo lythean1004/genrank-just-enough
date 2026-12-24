@@ -1,0 +1,145 @@
+/* The published page and the live desk have independent dates. */
+#story{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);background:#fffdf8;margin:22px 0 0;border:1px solid #d5dade;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.storyLead,.witness{padding:clamp(24px,2.55vw,38px)}
+.mission{display:none}
+.byline,.storyButtons,.deskHeading,.fileTools,.fileActions,.evidenceTitle,.witness li,#fileRows li>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.byline{font-size:14px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.byline b{color:#b23523;border:1.5px solid;border-radius:4px;transform:rotate(-2deg);padding:1px 6px;font-size:13px}
+.storyName{font-weight:750;letter-spacing:-.04em;margin:20px 0 5px;font-size:18px;color:var(--teal)}
+#finding{font-family:"AppleMyungjo","Batang","Noto Serif KR",serif;font-size:clamp(29px,3.1vw,43px);line-height:1.27;letter-spacing:-.066em;text-wrap:balance}
+.why{margin-top:13px;color:#445064;font-size:16px;line-height:1.6}
+.corrected{margin:19px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;border-block:1px solid #d8d9d4;padding:13px 0;font-size:18px;font-weight:750;letter-spacing:-.04em}
+.corrected b{color:var(--teal);font-size:14px}
+del{color:#bb3524;text-decoration-thickness:2px}
+ins{font-style:normal;background:#d5f2e7;color:#005849;border-bottom:2px solid;text-decoration:none;padding:0 2px}
+.storyButtons{margin-top:20px;gap:10px}
+.storyButtons a{display:flex;align-items:center;min-height:44px;color:var(--teal);font-size:14px;font-weight:700;text-underline-offset:4px}
+.returnNote{font-size:15px;color:var(--muted)}
+#workbench{scroll-margin-top:12px}
+#newsroom{padding:14px 0 18px;margin-bottom:16px;border-block:1px solid #c6d1d7}
+.newsHead,.newsEntry,.newsTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.newsHead{font-size:14px;color:var(--teal)}
+#newsStamp{color:var(--muted);font-size:13px}
+#newsStamp a{margin-left:6px;font-size:13px}
+.newsEntry{margin-top:8px}
+#newsFinding{flex:1 1 410px}
+#newsFinding strong{font-family:AppleMyungjo,Batang,serif;font-size:21px;letter-spacing:-.05em}
+#newsFinding p{color:#405166;font-size:15px;margin-top:4px}
+.newsTools button{border-radius:8px;font-size:14px}
+#seeFinding{background:var(--ink);color:white}
+.storyButtons button,.fileActions button,.fileTools button{border-radius:8px;min-height:46px;font-size:15px;padding:8px 16px;line-height:1.35}
+#tryStory,#saveFile,#chooseFile,#openFile{background:var(--teal);color:white}
+#tryStory:hover,#saveFile:hover,#chooseFile:hover,#openFile:hover{background:#004e42}
+#copyStory,#tryFile,#copyMemo,.fileTools #openDesk{color:var(--ink);background:white;border:1px solid #bbc7cc}
+#copyStory:hover,#tryFile:hover,#copyMemo:hover,.fileTools #openDesk:hover{background:#edf5f4}
+.witness{color:white;background:#172e44;display:flex;flex-direction:column}
+.evidenceTitle,.witness li,.deskHeading,#fileRows li>div{justify-content:space-between}
+.evidenceTitle{align-items:end;gap:6px;border-bottom:1px solid #728394}
+.evidenceTitle b{display:block;color:#a1e4d5;font-size:14px;letter-spacing:0}
+.evidenceTitle h3{font-size:21px;letter-spacing:-.045em;margin:5px 0 14px}
+.evidenceTitle svg{width:104px;height:75px;stroke:none}
+.witness ul{list-style:none;padding:0;margin:0}
+.witness li{border-bottom:1px solid #ffffff35;min-height:46px;gap:3px 12px;line-height:1.45;padding:8px 0}
+.witness strong{font-size:15px;letter-spacing:0}
+.witness li span{margin-left:auto;white-space:nowrap;font-size:15px;font-weight:600;color:#fcf8ec}
+.witness i{margin:0 5px;color:#96cdbf;font-style:normal}
+.witness summary{padding:12px 0;font-size:14px;color:#c9d6e1}
+.origin{margin-top:auto;padding-top:12px}
+.origin p{font-size:17px;font-weight:650}
+.origin a,.origin small{display:block;width:fit-content}
+.origin a{color:#9aebd9;font-weight:700;padding:9px 0;text-underline-offset:4px;font-size:15px}
+.origin small{color:#bfcedd;font-size:13px;font-variant-numeric:tabular-nums}
+.editions{display:flex;align-items:center;gap:8px 25px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #cbd5dc}
+.editions:before{content:'다른 교정 기록';font-size:14px;color:var(--muted)}
+.editions a{display:flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:15px;font-weight:650}
+.editions a[aria-current],.editions a:hover{color:var(--teal);text-decoration:underline 2px;text-underline-offset:6px}
+.deskHeading{margin:24px 0 13px;align-items:center}
+.deskHeading h2{font-size:24px;line-height:1.25;letter-spacing:-.055em;display:flex;align-items:center;gap:17px}
+#mode{font-size:14px;letter-spacing:-.02em}
+#preview #cardSource{background:white;color:var(--teal);margin:0;text-decoration:underline;min-height:44px}
+.workbench a,#deskSource,#fileBasis a{color:var(--teal);font-size:14px;text-underline-offset:3px;font-weight:650}
+#workSource{display:inline-block;margin:4px 0}
+.fileTools{gap:9px}
+.fileTools #deskLabel{font-weight:500;color:var(--muted);font-size:13px}
+#manuscript{width:min(94%,690px)}
+#fileBasis,.fileIntro,#fileStatus{font-size:15px;line-height:1.6}
+#fileBasis{font-weight:650}
+.fileIntro{margin:10px 0 16px;color:var(--muted)}
+#fileStatus{margin-top:12px;color:var(--teal);font-weight:600}
+#fileRows{margin:0;list-style:none;padding:0}
+#fileRows li{padding:9px 0 16px;border-top:1px solid var(--line);margin-top:12px}
+#fileRows li>div{min-height:32px;color:var(--teal);font-size:14px}
+#fileRows li:is(.reject,.hold,.changed) b{color:var(--red)}
+#fileRows p{font-weight:700;font-size:17px}
+#fileRows label{display:flex;align-items:center;min-height:44px;gap:7px;cursor:pointer}
+#fileRows input{width:19px;height:19px;accent-color:var(--teal)}
+#fileRows small{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+#fileRows .ignored ins{display:none}
+#fileRows .ignored del{color:inherit;text-decoration:none}
+#fileOutput{position:sticky;bottom:0;background:white;padding:10px 0;border-top:1px solid var(--line)}
+#fileOutput button{flex:1 1 auto}
+@media(max-width:1040px){
+ .evidenceTitle svg{width:74px;height:54px}
+ .witness strong,.witness li span{font-size:14px}
+ .logo span{font-size:14px}
+ .evidenceTitle h3{font-size:18px}
+ .storyButtons button{padding:8px 11px;font-size:14px}
+}
+@media(max-width:925px){
+ #story{grid-template-columns:1fr}
+ .logo span{display:none}
+ .mission{display:block;font-weight:650;font-size:15px;margin-bottom:14px}
+ .witness{padding-block:20px}
+ .evidenceTitle svg{height:56px}
+ .editions{gap:0 18px}
+ #finding{font-size:36px}
+}
+@media(max-width:620px){
+ #newsFinding strong{font-size:19px}
+ .newsTools{width:100%}
+ .newsTools button{flex:auto}
+ #newsStamp a{margin-left:0}
+ #newsFinding p{font-size:14px}
+ #story{margin-top:10px;border-radius:11px}
+ .storyLead{padding:17px 16px}
+ .mission{font-size:14px;line-height:1.45;color:#394c5b}
+ .byline{font-size:12px;gap:5px 9px}
+ .byline b{font-size:12px}
+ .storyName{font-size:16px;margin-top:15px}
+ #finding{font-size:clamp(23px,6.8vw,32px);line-height:1.32}
+ .why{font-size:14px;margin-top:8px}
+ .corrected{display:block;margin-top:12px;padding:10px 0;font-size:16px;line-height:1.55}
+ .corrected b{display:block;font-size:13px;margin-bottom:2px}
+ .storyButtons{margin-top:14px;gap:7px}
+ .storyButtons a{font-size:13px}
+ .returnNote{font-size:14px}
+ .storyButtons button{flex:1 1 auto;font-size:14px;padding:6px;min-height:46px}
+ .storyButtons svg{display:none}
+ .witness{padding:13px 16px 18px}
+ .evidenceTitle b,.origin small{font-size:12px}
+ .evidenceTitle h3{margin:3px 0 10px}
+ .witness li{min-height:42px}
+ .witness strong,.witness li span{font-size:14px}
+ .witness i{margin:0 2px}
+ .origin{padding-top:3px}
+ .origin p{font-size:15px}
+ .origin a{min-height:44px}
+ .editions{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:6px 0}
+ .editions:before,#deskLabel{display:none}
+ .editions a{justify-content:center;font-size:14px}
+ .deskHeading{margin-top:16px;gap:9px}
+ .deskHeading>div:first-child{display:flex;flex-direction:column;align-items:flex-start;width:100%}
+ .deskHeading h2{font-size:20px}
+ #workSource{font-size:13px}
+ .fileTools,.fileActions{width:100%;gap:7px}
+ .fileTools button,.fileActions button{flex:1 1 auto;font-size:14px;padding:8px}
+ #fileRows p{font-size:16px}
+}
+@media(max-width:380px){
+ .storyButtons a{width:100%;justify-content:center}
+ .evidenceTitle svg{width:50px;height:42px}
+ .witness li span,.witness strong{font-size:13px}
+ .storyButtons button{font-size:13px}
+ .fileTools svg{display:none}
+ #fileOutput{position:static}
+}

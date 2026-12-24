@@ -55,10 +55,19 @@ node --env-file-if-exists=.env.local scripts/check-source.mjs 2026-12-13
 
 - [ ] ZIP을 만든 커밋과 배포한 커밋의 식별자가 일치하는지 확인한다. 테스트 중인 버전을 기록하고 이전 정상본을 보관한다.
 - [ ] 비로그인 창에서 첫 화면, 실측 표시, 측정 주, GenRank.com 출처 링크를 확인한다. API 인증 오류가 나면 서버 비밀 변수와 서비스 안내를 확인한다.
-- [ ] 첫 조회의 분·일·월 잔여량을 확인한 다음 같은 질문의 이전 주를 한 번만 연다. 반복 열기에 추가 요청이 없는지 확인한다. 잔여량이 0이거나 대기 응답이 오면 안내된 시각까지 새 조회를 보류한다.
+- [ ] 첫 접속 때 완료 주 목록과 해당 질문 두 주를 읽는다. 조회 후 분·일·월 잔여량을 확인한다. 반복 열기에 추가 원본 요청이 없는지 확인한다. 잔여량이 0이거나 대기 응답이 오면 안내된 시각까지 새 조회를 보류한다.
+- [ ] 네 실측 기록 주소에서 해당 페이지 제목과 첫 HTML의 교정 결과, 원본 질문, 1200×630 공유 이미지를 확인한다. 도메인을 바꿀 때는 `scripts/build-pages.mjs`의 site를 바꾸고 `npm run pages`로 문서를 생성한다.
 - [ ] 각 주의 같은 질문에서 첫 언급과 언급을 대조한다. 호환성 경고가 있으면 증감을 해석하지 않는다. [사용성 과제](USABILITY.md)의 복사와 PNG 저장도 확인한다.
 - [ ] 실측 오류가 지속되면 공개 경로를 중단하거나 검증된 이전 커밋으로 복구한다. 새 버전의 오류를 가상 수치로 대체하지 않는다.
 - [ ] [공식 안내](https://www.genrank.com/ko-kr/contest)에서 등록 기간과 자격, 제출 조건, 공개 커밋 및 제작 이력을 확인한다. 로컬 검증은 예선의 공개 접근 확인을 대신할 수 없다.
+
+## 실측 기록의 출처와 갱신
+
+원본 서버의 응답에서 필요한 필드만 남긴 비공개 캐시를 `node scripts/records.mjs`로 대조한다. 스크립트에 정한 질문과 날짜의 자료가 모두 있어야 한다. 동일 이름과 식별자, 측정 방식과 모델 구성을 확인한 후 화면에 사용할 교정 근거와 예제만 `scripts/edition-notes.json`에 남긴다. 이 명령은 네트워크를 사용하지 않는다. 지난 주가 캐시에서 만료된 경우 기존 기록을 유지한다.
+
+공통 화면은 `public/index.html`의 표시 구간 밖에서 편집한다. 사례별 문구를 바꾸려면 `scripts/build-pages.mjs`를 편집한다. `npm run pages`와 `npm run check-pages`로 4개 HTML을 생성하고 대조한다. 실행과 배포에는 이미 생성된 파일을 사용한다. 기록과 달리 원고 교정 도구는 서버의 완료 주 목록이 갱신되면 최신 주로 바뀐다.
+
+Playwright와 Chromium이 준비된 개발 환경에서만 `node scripts/share.cjs`로 공유 그림을 다시 만든다. 로컬에 실측 두 주를 준비하고 `node scripts/check-mobile.cjs`로 화면과 다운로드를 검증할 수 있다. 이 시험의 실측 부분은 2026년 12월 13일·20일을 대상으로 한다. 서버 캐시가 없으면 원본 호출이 발생할 수 있다. 이 두 명령은 운영에 필요하지 않다.
 
 ## 저장소에서 같은 배포본 만들기
 
@@ -66,7 +75,7 @@ node --env-file-if-exists=.env.local scripts/check-source.mjs 2026-12-13
 
 ```sh
 git rev-parse --short HEAD
-git archive --format=zip -o genrank-just-enough-deploy.zip HEAD -- .gitignore package.json README.md DEPLOY.md USABILITY.md adapter.mjs cache.mjs server.mjs source.mjs public test scripts/check-editions.mjs scripts/check-source.mjs
+git archive --format=zip -o genrank-just-enough-deploy.zip HEAD -- .gitignore .vercelignore vercel.json api package.json README.md DEPLOY.md USABILITY.md adapter.mjs cache.mjs server.mjs source.mjs public test scripts docs
 unzip -t genrank-just-enough-deploy.zip
 unzip -Z1 genrank-just-enough-deploy.zip
 ```

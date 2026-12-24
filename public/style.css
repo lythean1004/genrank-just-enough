@@ -28,26 +28,6 @@ svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-lineca
 #mode[data-demo=true]{color:#81531b}
 #mode[data-demo=true]:before{box-shadow:0 0 0 4px #bc842d16}
 #about{padding:0 2px}
-.shortcuts{display:flex;gap:12px;margin-top:18px}
-.shortcuts:has(#openDesk[hidden]){display:none}
-#case{display:flex;flex:1;gap:18px;overflow:hidden;border-radius:12px;padding:0 22px;color:white;background:#18334a;text-align:left}
-#openDesk{background:#f9ead9;border:1px solid #ead4b9;color:#283546;gap:13px;min-width:28%;padding:0 20px 0 10px;border-radius:12px;text-align:left}
-#openDesk:only-child,#case[hidden]+#openDesk{flex:1}
-#openDesk:hover{background:#f9e0c2;border-color:#d6ab84}
-.sheets{width:86px;height:74px;align-self:end;stroke:none}
-#openDesk span{padding:8px 0}
-#openDesk small{display:block;color:#855029;font-size:13px}
-#openDesk strong{display:block;font-weight:800;font-size:19px;letter-spacing:-.04em}
-#openDesk svg:last-child{margin-left:auto}
-#case:hover{background:#214360}
-.pencil{width:112px;height:76px;stroke:none;align-self:end}
-.caseText{padding:10px 0}
-.caseText small{display:block;font-size:13px;line-height:1.4;color:#99ead6}
-.caseDates{margin-left:8px;color:#cedce9;font-weight:500}
-.caseText strong{font-size:21px;line-height:1.5;letter-spacing:-.045em}
-.caseText em{color:#ffb39e;font-style:normal}
-.caseAction{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;border:1px solid #89a3b7;border-radius:8px;padding:7px 14px}
-#case:hover .caseAction{color:var(--ink);background:white}
 #settings{display:grid;grid-template-columns:1fr 1.32fr .75fr auto;gap:16px;align-items:end;margin:16px 0 20px}
 .picker{position:relative;display:block;margin-top:6px}
 .picker>span{display:flex;align-items:center;min-height:46px;border:1px solid #c8d0d9;border-radius:9px;background:white;color:var(--ink);font-size:var(--controls);font-weight:650;line-height:1.35;padding:8px 36px 8px 14px}
@@ -252,13 +232,6 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   #weekSummary,#weekHint{margin:8px 0}
   .weekRow{padding:6px 0}
   .mast .wrap{height:62px}
-  .shortcuts{margin-top:10px}
-  .sheets{height:58px;width:73px}
-  #openDesk span{padding:5px 0}
-  #openDesk strong{font-size:18px}
-  .pencil{height:61px;width:90px}
-  .caseText{padding:5px 0}
-  .caseText strong{font-size:19px}
   #settings{margin:10px 0 12px}
   .paper,aside{padding-top:19px;padding-bottom:21px}
   #draft{margin:12px 0 16px;font-size:clamp(30px,2.8vw,37px)}
@@ -276,14 +249,6 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   .actions button{min-height:48px}
 }
 @media(max-width:980px){
-  #case{gap:8px;padding:0 12px}
-  .pencil{width:76px;height:65px}
-  .caseText strong{font-size:18px}
-  .caseAction{padding:0;border:none}
-  .caseAction span{display:none}
-  #openDesk{padding:0 10px;gap:6px}
-  #openDesk strong{font-size:16px}
-  .sheets{width:60px;height:56px}
   .wrap{width:min(92%,740px)}
   #board{grid-template-columns:1fr}
   .paper,aside{padding:26px}
@@ -306,16 +271,6 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   #example{font-size:13px;padding:0}
   #about span,#example svg{display:none}
   #about{width:44px}
-  .shortcuts{margin-top:12px;gap:7px}
-  #case{padding:0 12px;gap:8px}
-  #openDesk{padding:0 10px}
-  #openDesk small{font-size:12px}
-  #openDesk strong{font-size:15px}
-  .pencil{width:65px;height:55px}
-  .caseText small{font-size:12px}
-  .caseText strong{font-size:16px}
-  .caseAction{padding:0;border:none}
-  .caseAction span{display:none}
   .picker{margin-top:3px}
   .picker>span{min-height:44px;padding:6px 23px 6px 10px;font-size:15px}
   .picker:after{right:11px}
@@ -359,12 +314,6 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   #weekSource{font-size:12px}
 }
 @media(max-width:580px){
-  .shortcuts .pencil,.sheets,#openDesk svg:last-child,.caseAction{display:none}
-  #case{justify-content:start}
-  .caseText time,.caseDates{font-size:11px}
-  .caseText strong{display:block;line-height:1.35;font-size:15px}
-  #openDesk small{font-size:12px}
-  #openDesk{min-width:100px;text-align:center}
   .proof:has(#wording:not([hidden])) .formats{width:100%}
   .proof:has(#wording:not([hidden])) .formats button{flex:1}
   .orderPath{gap:4px;font-size:13px}
@@ -373,8 +322,6 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   .paper,aside{padding:15px 12px}
   .actions svg,#write svg{display:none}
   .tools{gap:7px;font-size:12px}
-  .pencil{display:none}
-  .caseText strong{font-size:15px}
   #mode{gap:5px}
   .logo{gap:5px}
   .logo h1{font-size:18px}
@@ -392,10 +339,6 @@ textarea{display:block;width:100%;resize:vertical;padding:13px;border-radius:9px
   .proof h3{font-size:19px}
   .caption{font-size:14px}
   .columns{grid-template-columns:minmax(0,1fr) 16% 14% 19% 12px}
-  #case{padding:0 9px}
-  .caseDates{margin-left:2px}
-  .caseText small{font-size:12px}
-  .caseText strong{font-size:14px}
   .weekTrack{gap:2px;max-width:84%}
   .weekTrack i{font-size:11px;overflow:hidden}
 }

@@ -1,0 +1,418 @@
+[
+  {
+    "page": "index",
+    "label": "국내 음악 페스티벌",
+    "name": "인천 펜타포트 락 페스티벌",
+    "id": "118048e9-b562-452a-97d3-7736e8273520",
+    "slug": "entertainment-best-general-4",
+    "dates": [
+      "2026-12-06",
+      "2026-12-13"
+    ],
+    "versions": [
+      "7.0",
+      "7.1"
+    ],
+    "question": "국내 음악 페스티벌 추천해 줘",
+    "mode": "first",
+    "total": 6,
+    "any": [
+      4,
+      4
+    ],
+    "first": [
+      3,
+      1
+    ],
+    "missing": 0,
+    "draft": "AI 6곳 중 3곳, ‘인천 펜타포트 락 페스티벌’ 첫 언급",
+    "sentence": "AI 6곳 중 1곳, ‘인천 펜타포트 락 페스티벌’ 첫 언급",
+    "link": "https://www.genrank.com/ko-kr/q/entertainment-best-general-4",
+    "evidence": [
+      {
+        "name": "Gemini 3.5 Flash-Lite",
+        "from": "첫 번째",
+        "to": "세 번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Briefing",
+        "from": "첫 번째",
+        "to": "세 번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Claude Haiku 5.5",
+        "from": "미언급",
+        "to": "미언급",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "GPT-6 Luna",
+        "from": "첫 번째",
+        "to": "첫 번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Google AI Overviews",
+        "from": "8번째",
+        "to": "8번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Tab",
+        "from": "미언급",
+        "to": "미언급",
+        "changed": false,
+        "unknown": false
+      }
+    ],
+    "sample": {
+      "source": "# 주간 뉴스레터 · 교정 연습\n\n## AI 6곳 중 3곳, ‘인천 펜타포트 락 페스티벌’ 첫 언급\n\n## AI 6곳 중 4곳, ‘인천 펜타포트 락 페스티벌’ 언급\n\n측정 주 2026-12-13 · 국내 음악 페스티벌 추천해 줘\nhttps://www.genrank.com/ko-kr/q/entertainment-best-general-4\n",
+      "rows": [
+        {
+          "line": 3,
+          "index": 4,
+          "title": "AI 6곳 중 3곳, ‘인천 펜타포트 락 페스티벌’ 첫 언급",
+          "long": false,
+          "status": "reject",
+          "reason": "첫 언급 1/6   ·   언급 4/6",
+          "start": 11,
+          "raw": "3곳",
+          "offset": 8,
+          "focus": "1곳"
+        },
+        {
+          "line": 5,
+          "index": 8,
+          "title": "AI 6곳 중 4곳, ‘인천 펜타포트 락 페스티벌’ 언급",
+          "long": false,
+          "status": "accept",
+          "reason": "첫 언급 1/6   ·   언급 4/6"
+        }
+      ]
+    }
+  },
+  {
+    "page": "seoul-jazz",
+    "label": "국내 음악 페스티벌",
+    "name": "서울재즈페스티벌",
+    "id": "53900602-ff2c-4b99-b542-ea4a0f2fb501",
+    "slug": "entertainment-best-general-4",
+    "dates": [
+      "2026-12-13",
+      "2026-12-20"
+    ],
+    "versions": [
+      "7.1",
+      "7.2"
+    ],
+    "question": "국내 음악 페스티벌 추천해 줘",
+    "mode": "first",
+    "total": 6,
+    "any": [
+      3,
+      4
+    ],
+    "first": [
+      1,
+      0
+    ],
+    "missing": 0,
+    "draft": "AI 6곳 중 1곳, ‘서울재즈페스티벌’ 첫 언급",
+    "sentence": "AI 6곳 중 0곳, ‘서울재즈페스티벌’ 첫 언급",
+    "link": "https://www.genrank.com/ko-kr/q/entertainment-best-general-4",
+    "evidence": [
+      {
+        "name": "Gemini 3.5 Flash-Lite",
+        "from": "첫 번째",
+        "to": "5번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Claude Haiku 5.5",
+        "from": "미언급",
+        "to": "7번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "GPT-6 Luna",
+        "from": "5번째",
+        "to": "두 번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Google AI Overviews",
+        "from": "7번째",
+        "to": "미언급",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Tab",
+        "from": "미언급",
+        "to": "미언급",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Briefing",
+        "from": "미언급",
+        "to": "두 번째",
+        "changed": false,
+        "unknown": false
+      }
+    ],
+    "sample": {
+      "source": "# 주간 뉴스레터 · 교정 연습\n\n## AI 6곳 중 1곳, ‘서울재즈페스티벌’ 첫 언급\n\n## AI 6곳 중 3곳, ‘서울재즈페스티벌’ 언급\n\n측정 주 2026-12-20 · 국내 음악 페스티벌 추천해 줘\nhttps://www.genrank.com/ko-kr/q/entertainment-best-general-4\n",
+      "rows": [
+        {
+          "line": 3,
+          "index": 4,
+          "title": "AI 6곳 중 1곳, ‘서울재즈페스티벌’ 첫 언급",
+          "long": false,
+          "status": "reject",
+          "reason": "첫 언급 0/6   ·   언급 4/6",
+          "start": 11,
+          "raw": "1곳",
+          "offset": 8,
+          "focus": "0곳"
+        },
+        {
+          "line": 5,
+          "index": 8,
+          "title": "AI 6곳 중 3곳, ‘서울재즈페스티벌’ 언급",
+          "long": false,
+          "status": "reject",
+          "reason": "첫 언급 0/6   ·   언급 4/6",
+          "start": 11,
+          "raw": "3곳",
+          "offset": 8,
+          "focus": "4곳"
+        }
+      ]
+    }
+  },
+  {
+    "page": "coupang-play",
+    "label": "영상 스트리밍 앱",
+    "name": "쿠팡플레이",
+    "id": "d94ac39e-b1c1-47ed-8f6c-61e274665ae0",
+    "slug": "video-streaming-apps-ko",
+    "dates": [
+      "2026-12-13",
+      "2026-12-20"
+    ],
+    "versions": [
+      "7.1",
+      "7.2"
+    ],
+    "question": "가장 좋은 영상 스트리밍 앱은?",
+    "mode": "any",
+    "total": 6,
+    "any": [
+      5,
+      5
+    ],
+    "first": [
+      0,
+      0
+    ],
+    "missing": 0,
+    "draft": "AI 6곳 중 5곳, ‘쿠팡플레이’ 언급",
+    "sentence": "AI 6곳 중 5곳, ‘쿠팡플레이’ 언급",
+    "link": "https://www.genrank.com/ko-kr/q/video-streaming-apps-ko",
+    "evidence": [
+      {
+        "name": "Google AI Overviews",
+        "from": "세 번째",
+        "to": "미언급",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Briefing",
+        "from": "미언급",
+        "to": "세 번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Claude Haiku 5.5",
+        "from": "13번째",
+        "to": "13번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Gemini 3.5 Flash-Lite",
+        "from": "두 번째",
+        "to": "두 번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "GPT-6 Luna",
+        "from": "세 번째",
+        "to": "네 번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Tab",
+        "from": "세 번째",
+        "to": "5번째",
+        "changed": false,
+        "unknown": false
+      }
+    ],
+    "sample": {
+      "source": "# 주간 뉴스레터 · 교정 연습\n\n## AI 6곳 중 5곳, ‘쿠팡플레이’ 언급\n\n## AI 6곳 중 0곳, ‘쿠팡플레이’ 첫 언급\n\n## AI 6곳 중 3곳, ‘디즈니+’ 언급\n\n측정 주 2026-12-20 · 가장 좋은 영상 스트리밍 앱은?\nhttps://www.genrank.com/ko-kr/q/video-streaming-apps-ko\n",
+      "rows": [
+        {
+          "line": 3,
+          "index": 4,
+          "title": "AI 6곳 중 5곳, ‘쿠팡플레이’ 언급",
+          "long": false,
+          "status": "changed",
+          "reason": "수량은 같지만 근거가 바뀌었습니다. 빠진 AI는 Google AI Overviews, 새로 해당하는 AI는 Naver AI Briefing."
+        },
+        {
+          "line": 5,
+          "index": 8,
+          "title": "AI 6곳 중 0곳, ‘쿠팡플레이’ 첫 언급",
+          "long": false,
+          "status": "accept",
+          "reason": "첫 언급 0/6   ·   언급 5/6"
+        },
+        {
+          "line": 7,
+          "index": 12,
+          "title": "AI 6곳 중 3곳, ‘디즈니+’ 언급",
+          "long": false,
+          "status": "reject",
+          "reason": "첫 언급 0/6   ·   언급 5/6",
+          "start": 11,
+          "raw": "3곳",
+          "offset": 8,
+          "focus": "5곳"
+        }
+      ]
+    }
+  },
+  {
+    "page": "omniscient-reader",
+    "label": "판타지 웹소설",
+    "name": "전지적 독자 시점 (웹소설)",
+    "id": "0640371c-7c25-4cfa-b2df-831b8f11d64a",
+    "slug": "manga-best-web-novel",
+    "dates": [
+      "2026-12-13",
+      "2026-12-20"
+    ],
+    "versions": [
+      "7.1",
+      "7.2"
+    ],
+    "question": "재밌는 판타지 웹소설 추천해 줘",
+    "mode": "first",
+    "total": 6,
+    "any": [
+      5,
+      5
+    ],
+    "first": [
+      3,
+      1
+    ],
+    "missing": 1,
+    "draft": "AI 6곳 중 3곳, ‘전지적 독자 시점 (웹소설)’ 첫 언급",
+    "sentence": "판독 가능한 AI 5곳 중 1곳, ‘전지적 독자 시점 (웹소설)’ 첫 언급",
+    "link": "https://www.genrank.com/ko-kr/q/manga-best-web-novel",
+    "evidence": [
+      {
+        "name": "Gemini 3.5 Flash-Lite",
+        "from": "첫 번째",
+        "to": "세 번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Google AI Overviews",
+        "from": "5번째",
+        "to": "첫 번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Briefing",
+        "from": "첫 번째",
+        "to": "세 번째",
+        "changed": true,
+        "unknown": false
+      },
+      {
+        "name": "Claude Haiku 5.5",
+        "from": "첫 번째",
+        "to": "확인 불가",
+        "changed": false,
+        "unknown": true
+      },
+      {
+        "name": "GPT-6 Luna",
+        "from": "5번째",
+        "to": "6번째",
+        "changed": false,
+        "unknown": false
+      },
+      {
+        "name": "Naver AI Tab",
+        "from": "미언급",
+        "to": "미언급",
+        "changed": false,
+        "unknown": false
+      }
+    ],
+    "sample": {
+      "source": "# 주간 뉴스레터 · 교정 연습\n\n## AI 6곳 중 3곳, ‘전지적 독자 시점 (웹소설)’ 첫 언급\n\n## AI 6곳 중 5곳, ‘전지적 독자 시점 (웹소설)’ 언급\n\n## AI 6곳 중 1곳, ‘SSS급 죽어야 사는 헌터 (웹소설)’ 언급\n\n측정 주 2026-12-20 · 재밌는 판타지 웹소설 추천해 줘\nhttps://www.genrank.com/ko-kr/q/manga-best-web-novel\n",
+      "rows": [
+        {
+          "line": 3,
+          "index": 4,
+          "title": "AI 6곳 중 3곳, ‘전지적 독자 시점 (웹소설)’ 첫 언급",
+          "long": false,
+          "status": "reject",
+          "reason": "6곳 중 1곳 일치, 1곳 확인 불가. 가능한 수는 1~2곳입니다. (Claude Haiku 5.5 · 첫 순번 확인 불가) · 표현이나 공백을 유지하려면 직접 고쳐 주세요."
+        },
+        {
+          "line": 5,
+          "index": 8,
+          "title": "AI 6곳 중 5곳, ‘전지적 독자 시점 (웹소설)’ 언급",
+          "long": false,
+          "status": "accept",
+          "reason": "첫 언급 1/5   ·   언급 5/6"
+        },
+        {
+          "line": 7,
+          "index": 12,
+          "title": "AI 6곳 중 1곳, ‘SSS급 죽어야 사는 헌터 (웹소설)’ 언급",
+          "long": false,
+          "status": "reject",
+          "reason": "첫 언급 1/5   ·   언급 2/6",
+          "start": 11,
+          "raw": "1곳",
+          "offset": 8,
+          "focus": "2곳"
+        }
+      ]
+    }
+  }
+]

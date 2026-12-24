@@ -9,6 +9,8 @@
     "start": "node --env-file-if-exists=.env.local server.mjs",
     "test": "node --test \"test/*.test.cjs\" \"test/*.test.mjs\"",
     "smoke": "node --test test/server.test.mjs",
+    "pages": "node scripts/build-pages.mjs",
+    "check-pages": "node scripts/build-pages.mjs --check",
     "check-editions": "node scripts/check-editions.mjs"
   }
 }

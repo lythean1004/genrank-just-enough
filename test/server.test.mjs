@@ -38,7 +38,21 @@ test('배포 서버 시작, 정적 파일 전체, 예시 모드와 비공개 경
   assert.match(html,/딱 그만큼만/)
   const files=await readdir(new URL('public/',cwd))
   assert.deepEqual(new Set([...html.matchAll(/(?:href|src)="([\w.-]+\.\w+)"/g)].map(m=>m[1])),
-    new Set(files.filter(f=>f!=='index.html')))
+    new Set(files.filter(f=>!f.endsWith('.png'))))
+  for (const f of files.filter(f=>f.endsWith('.html'))) {
+    const page=await get('/'+f)
+    assert.match(page,/<h2 id="finding">[^<]+<br>[^<]+<\/h2>/)
+    assert.match(page,/id="storySource" href="https:\/\/www.genrank.com\/ko-kr\/q\/[a-z0-9-]+"/)
+    assert.match(page,/id="storySource"[^>]*>출처: GenRank\.com 원본 질문/)
+    assert.doesNotMatch(page,/준비 중|HEADLINE_GENRANK_KEY|Bearer /)
+    const image=new URL(page.match(/property="og:image" content="([^"]+)"/)[1])
+    assert.equal(image.pathname,'/share-'+f.replace('.html','.png'))
+    const png=await fetch(url+image.pathname)
+    assert.equal(png.headers.get('content-type'),'image/png')
+    const bytes=Buffer.from(await png.arrayBuffer())
+    assert.equal(bytes.subarray(1,4).toString(),'PNG')
+    assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[1200,630])
+  }
   for (const file of files) assert.ok((await get('/'+file)).length>0,file)
   assert.deepEqual(JSON.parse(await get('/api/weeks')),{enabled:false})
   await get('/api/edition',503)

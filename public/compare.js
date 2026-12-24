@@ -37,6 +37,15 @@ const WeekReview = (() => {
       from + '곳에서 ' + to + '곳으로 ' + (to > from ? '증가' : '감소')
     return '언급은 ' + describe(a.any.yes,b.any.yes) + ', 첫 언급은 ' + describe(a.first.yes,b.first.yes) + '.'
   }
+  // Count only when the entire cohort is identifiable in both editions.
+  // Matching totals can still hide different contributors to the headline.
+  function turnover(rows) {
+    if (!rows.length || rows.some(r=>!r.paired)) return ''
+    const lost=rows.filter(r=>r.changed && r.from.value).map(r=>r.name)
+    const added=rows.filter(r=>r.changed && r.to.value).map(r=>r.name)
+    if (!lost.length || lost.length!==added.length) return ''
+    return '수량은 같지만 근거가 바뀌었습니다. 빠진 AI는 '+lost.join(', ')+', 새로 해당하는 AI는 '+added.join(', ')+'.'
+  }
   function compare(older, current, selection) {
     const {mode,id,domain,within,choice,readableOnly} = selection
     const joint = mode === 'cite' && within
@@ -82,7 +91,8 @@ const WeekReview = (() => {
     }).sort((a,b) => Number(b.changed)-Number(a.changed))
     const pairs = rows.filter(r => r.paired)
     const changed = pairs.filter(r => r.changed).length
-    const insight = restriction ? '' : trend(weeks,maps.every(map=>map.size === rows.length),mode)
+    const insight = restriction ? '' : [trend(weeks,maps.every(map=>map.size === rows.length),mode),
+      turnover(rows)].filter(Boolean).join(' ')
     const summary = restriction || (!pairs.length ? '두 주 모두 판독할 수 있는 공통 AI가 없습니다.' :
       '두 주 모두 판독한 AI ' + pairs.length + '곳 중 ' +
       (changed ? changed + '곳의 ' + metric + ' 여부가 바뀌었습니다.' : metric + ' 여부가 바뀐 곳은 없습니다.'))
@@ -97,6 +107,33 @@ const WeekReview = (() => {
       ...modelLines, caution, link].filter(Boolean).join('\n')
     return {question:current.question, scope, weeks, rows, modelLines, restriction, insight, summary, alias, hint, link, source, caution, text}
   }
-  return {previous,compare,compatibility}
+  // Ask a different question from a popularity ranking. Which claims would
+  // pass a numbers-only check while relying on different respondents?
+  function replacements(older,current) {
+    if (older.slug!==current.slug || older.demo!==current.demo || older.week>=current.week ||
+        older.question!==current.question || compatibility(older,current)) return null
+    const models=new Set(older.rows.map(r=>r.model))
+    if (models.size!==current.rows.length || current.rows.some(r=>!models.has(r.model))) return null
+    const prior=new Map(proof.catalog(older).items.map(item=>[item.id,item]))
+    const matches=[]
+    let checked=0,held=0
+    for (const item of proof.catalog(current).items) {
+      const old=prior.get(item.id)
+      if (!old || old.label!==item.label) continue
+      if ([older,current].some(d=>proof.evaluate(d,item.id,'','any',false).result.unknown)) {
+        held++
+        continue
+      }
+      checked++
+      if (old.count!==item.count) continue
+      const result=compare(older,current,{id:item.id,mode:'any',choice:String(item.count),within:false})
+      if (!result.rows || !turnover(result.rows)) continue
+      const out=result.rows.filter(r=>r.changed && r.from.value).map(r=>r.name)
+      const added=result.rows.filter(r=>r.changed && r.to.value).map(r=>r.name)
+      matches.push({label:item.label,count:item.count,out,added,result})
+    }
+    return {matches,checked,held}
+  }
+  return {previous,compare,compatibility,turnover,replacements}
 })()
 if (typeof module !== 'undefined') module.exports = WeekReview
