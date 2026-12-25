@@ -15,7 +15,10 @@ const labels=['펜타포트','서울재즈페스티벌','쿠팡플레이','전�
 function page(r,index) {
   const {a,b,other,m,s,data:d,kind,label,title,verdict,detail,insight,lesson}=r
   const href='https://www.genrank.com/ko-kr/q/'+d.slug
-  const cite=(text='GenRank.com 원본 질문',id='')=>`<a ${id?'id="'+id+'" ':''}href="${href}" target="_blank" rel="noopener" class="ref" aria-label="${esc(label)} · ${esc(text)} · GenRank.com 원본 질문">${esc(text)} ↗</a>`
+  const cite=(text='출처: GenRank.com',id='')=>{
+    const target=text.includes('GenRank.com')?'원본 질문':'GenRank.com 원본 질문'
+    return `<a ${id?'id="'+id+'" ':''}href="${href}" target="_blank" rel="noopener" class="ref" aria-label="${esc(label)} · ${esc(text)} · ${target}">${esc(text)} ↗</a>`
+  }
   const stamp=`<div class="stamp"><time datetime="${d.week}">${d.week} 측정</time>${cite()}</div>`
   const record=archive.find(t=>t.slug===d.slug)
   const next=cases[(index+1)%cases.length]

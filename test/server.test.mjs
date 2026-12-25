@@ -52,6 +52,8 @@ test('배포 서버 시작, 정적 파일 전체, 예시 모드와 비공개 경
     assert.ok(!titles.has(title) && !descriptions.has(desc))
     titles.add(title);descriptions.add(desc)
     if(page.includes('id="facts"')){
+      const first=page.split('data-answer="0"')[0]
+      assert.match(first,/<a href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[a-z0-9-]+"[^>]*>출처: GenRank\.com ↗<\/a>/)
       assert.match(page,/data-answer="0"/)
       assert.match(page,/id="proofRows">(<tr>.*?<\/tr>){6}/)
       assert.match(page,/id="sentence"[^>]*>AI 6곳/)
