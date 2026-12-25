@@ -1,20 +1,52 @@
 # 딱 그만큼만
 
-뉴스레터 편집자가 지난 호 원고를 다음 호로 옮길 때, **고칠 숫자와 다시 확인할 출처**를 찾는다. 마크다운 원고를 열면 제목별로 지난 측정과 이번 측정을 대조한다. 편집자가 선택한 수량만 고친 새 파일을 돌려준다. 원고는 브라우저 안에서만 읽는다.
+**딱 그만큼만**은 AI 답변을 읽고 제목을 정하는 사람을 위한 판단 연습과 원고 교정 도구다. GenRank.com의 실제 답변 기록에서 제목이 주장하는 범위를 확인하고, 편집자가 선택한 숫자만 바꾼 마크다운 파일을 받는다.
 
-예를 들어 [GenRank.com의 국내 음악 페스티벌 질문](https://www.genrank.com/ko-kr/q/entertainment-best-general-4)에서 ‘인천 펜타포트 락 페스티벌’을 언급한 AI는 2026년 12월 6일과 13일 측정 주 모두 6곳 중 4곳이었다. 첫 언급은 3곳에서 1곳으로 줄었다. **‘AI 3곳이 가장 먼저 언급’** 이라는 제목은 6일에는 맞았지만 13일에는 고쳐야 한다. 두 주의 응답을 각각 집계한 결과다.
+## 실행 방법
 
-[딱 그만큼만 열기](https://genrank-just-enough.vercel.app/) · [GenRank.com 원본 질문](https://www.genrank.com/ko-kr/q/entertainment-best-general-4)
+Node.js 22.9 이상이 필요하다. 저장소 루트에서 `npm start`를 실행하고 [http://127.0.0.1:4311](http://127.0.0.1:4311)을 연다. 별도 패키지 설치 없이 `npm test`로 시험한다. 키 없이도 날짜가 적힌 실측 기록을 쓸 수 있다. 최신 주 조회는 서버의 `.env.local`에 `HEADLINE_GENRANK_KEY`를 설정하고 다시 시작한다.
 
-## 30초 체험
+## 사용하는 GenRank.com API 경로
 
-1. 첫 화면에서 **지난 호 원고 고쳐보기**를 연다. ‘첫 언급’은 3곳에서 1곳으로 고치고 ‘언급’ 4곳은 유지한다. **1개 반영해 교정본 받기**로 새 원고를 받는다.
+| 서버의 GET 요청 | 쓰임 |
+| --- | --- |
+| `GET https://www.genrank.com/api/v2/runs?language=ko&scope=national&weeks=12` | 최근 12주 중 측정이 끝난 주를 고른다. |
+| `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&week=YYYY-MM-DD` | 질문과 측정 주별로 AI가 언급한 이름, 순서, 인용 도메인을 읽는다. |
+
+브라우저는 각각 `/api/weeks`, `/api/edition?slug={slug}&week=YYYY-MM-DD`를 호출한다. 서버에서만 인증한다. 원고는 브라우저 안에서만 읽는다.
+
+## 5곳과 1곳을 더해도 5곳일 때
+
+[첫 화면](https://genrank-just-enough.vercel.app/)에서 답을 먼저 골라 본다. 2026년 12월 20일 [판타지 웹소설 질문](https://www.genrank.com/ko-kr/q/manga-best-web-novel)에서 ‘전지적 독자 시점’은 5곳이 언급했다. ‘마존현세강림기’와 ‘달빛조각사’는 각각 한 곳이 언급했다. 두 번째 작품만 바꾸면 **똑같은 5 + 1이 6곳도, 5곳도 된다.** 이미 센 답변과 겹치는지에 따라 달라진다.
+
+<img src="docs/mobile-question.png" alt="휴대폰에서 5곳과 1곳의 합을 먼저 판단하는 화면" width="31%"> <img src="docs/mobile-reason.png" alt="같은 5 더하기 1이 달라지는 두 실제 답변과 중복 차감식" width="31%"> <img src="docs/mobile-experiment.png" alt="달빛조각사로 하나를 바꾼 결과와 답변별 대조" width="31%">
+
+모바일 화면은 Chromium에서 390×844로 촬영했다. **두 이름을 바꿔 보세요**에서 다른 조합을 고르면 답변별 언급 여부가 바뀐다. **문장과 근거 복사**는 측정 주, AI별 근거, 원본 질문을 담는다. 미디어 교육을 진행하는 교사는 [수업용 활동지 예시](docs/lesson.pdf)처럼 자신이 고른 두 이름의 답변 기록을 정답 없이 인쇄할 수 있다.
+
+**이 조합 기억하기**를 누르면 이 브라우저에 현재 선택한 두 이름의 식별자만 저장한다. 독서 모임은 읽은 책을 뺀 상태로 따로 기억한다. 다시 방문하면 가장 최근에 완료된 주를 확인한다. 질문이 바뀌었거나 두 식별자가 남아 있지 않으면 재판단을 보류한다. **기억 지우기**로 삭제할 수 있다.
+
+### 질문별 실제 기록과 공유 그림
+
+| 판단 연습 | 확인할 내용 | GenRank.com 원본 |
+| --- | --- | --- |
+| [첫 문제](https://genrank-just-enough.vercel.app/) · [공유 그림](public/share-index.png) | 12월 20일, 한 작품 이상 언급한 곳과 두 작품을 모두 언급한 곳을 구분한다. | [판타지 웹소설](https://www.genrank.com/ko-kr/q/manga-best-web-novel) |
+| [음악 축제](https://genrank-just-enough.vercel.app/q-entertainment-best-general-4.html) · [공유 그림](public/share-q-entertainment-best-general-4.png) | 12월 13일, 300쌍 중 여섯 답변을 모두 담는 단 한 쌍을 찾는다. | [음악 페스티벌](https://www.genrank.com/ko-kr/q/entertainment-best-general-4) |
+| [영상 앱](https://genrank-just-enough.vercel.app/q-video-streaming-apps-ko.html) · [공유 그림](public/share-q-video-streaming-apps-ko.png) | 12월 20일, 두 앱을 언급한 AI 다섯 곳이 완전히 겹쳤다. | [영상 스트리밍 앱](https://www.genrank.com/ko-kr/q/video-streaming-apps-ko) |
+| [독서 모임](https://genrank-just-enough.vercel.app/q-manga-best-web-novel.html) · [공유 그림](public/share-q-manga-best-web-novel.png) | 12월 20일, 이미 읽은 ‘전지적 독자 시점’을 빼면 필요한 작품이 최소 두 개에서 네 개로 늘어난다. | [판타지 웹소설](https://www.genrank.com/ko-kr/q/manga-best-web-novel) |
+
+`scripts/collect-pairs.mjs`는 저장된 GenRank.com 응답을 이름 식별자와 답변별 등장 여부로 줄인다. [계산 코드](public/pairs.js)는 순서가 다른 같은 쌍은 한 번만 세고, 각 쌍에 대해 두 이름 중 하나 이상 또는 둘 다 나온 답변을 센다. 모든 답변을 담는 최소 작품 수는 각 답변 조합에 도달하는 가장 짧은 목록을 남기며 구한다. [자동 시험](test/pairs.test.mjs)은 ‘전지적 독자 시점’을 뺀 세 작품의 모든 조합과 네 작품의 실제 예를 대조한다. 이름은 GenRank.com 식별자 단위다. 별칭이나 합쳐진 표기를 별도 조사하지 않았고, 언급에서 선호도나 사실 여부를 추론하지 않는다.
+
+[독서 모임 해설 화면](docs/mobile-club.png)에서 실제 네 작품과 각 작품을 언급한 AI를 확인할 수 있다. 첫 HTML에 각 문제와 해설, 원본 질문 링크, 개별 제목·설명·공유 그림을 넣는다. [사이트맵](public/sitemap.xml)에 여덟 주소가 있다. [서체와 라이선스](public/fonts.txt)는 Newsreader와 Noto Serif KR, Noto Sans KR에 적용된다. 별도 외부 글꼴 요청은 없다.
+
+## 원고 교정 이용 방법
+
+1. [펜타포트 교정 기록](https://genrank-just-enough.vercel.app/pentaport.html)에서 **지난 호 원고 고쳐보기**를 연다. ‘첫 언급’은 3곳에서 1곳으로 고치고 ‘언급’ 4곳은 유지한다. **1개 반영해 교정본 받기**로 새 원고를 받는다.
 2. **쿠팡플레이**를 연다. 12월 13일과 20일 모두 5곳이 언급했지만 Google AI Overviews가 빠지고 Naver AI Briefing이 들어왔다. 지난 호에 인용한 AI 이름은 다시 확인해야 한다. [영상 앱 원본 질문](https://www.genrank.com/ko-kr/q/video-streaming-apps-ko)
-3. **내 원고 교정**에서 질문과 주를 선택한다. 지난 측정과 언급 수가 같아도 해당 AI가 달라졌다면 **두 주 근거 보기**에서 출처를 확인할 수 있다. 이때 편집 중인 제목은 유지된다.
+3. 첫 화면의 **원고 교정**에서 질문과 주를 선택한다. 지난 측정과 언급 수가 같아도 해당 AI가 달라졌다면 **두 주 근거 보기**에서 출처를 확인할 수 있다.
 
 <img src="docs/mobile-first.png" alt="펜타포트 지난 호 첫 언급 제목 교정" width="30%"> <img src="docs/mobile-week.png" alt="이번 호에 언급한 AI가 달라진 제목 발견" width="30%"> <img src="docs/mobile-proof.png" alt="쿠팡플레이의 근거를 교체하고 디즈니+ 수량만 교정" width="30%">
 
-위 세 화면은 Chromium의 390×844 화면에서 촬영했다. 첫 화면은 날짜가 고정된 실측 기록이다. 그 아래 교정 도구는 기본적으로 가장 최근에 완료된 주를 읽는다. 서버 키가 없으면 교정 도구에 **가상 예시**라고 표시한다. 실제 응답에 기반한 첫 화면의 예제는 API가 중단돼도 사용할 수 있다.
+실측 기록은 화면에 표시한 주로 고정된다. 그 아래의 교정 도구는 기본적으로 가장 최근에 완료된 주를 읽는다. 서버 키가 없으면 교정 도구에 **가상 예시**라고 표시한다.
 
 ### 원고 파일 교정
 
@@ -26,10 +58,10 @@
 
 | 교정 기록 | 편집할 때 주의할 점 | GenRank.com 질문 |
 |---|---|---|
-| [펜타포트](public/index.html) | 12월 6일 → 13일, 전체 언급이 같아도 첫 언급이 줄었다. | [국내 음악 페스티벌](https://www.genrank.com/ko-kr/q/entertainment-best-general-4) |
-| [서울재즈페스티벌](public/seoul-jazz.html) | 12월 13일 → 20일, 전체 언급은 늘고 첫 언급은 사라졌다. | [국내 음악 페스티벌](https://www.genrank.com/ko-kr/q/entertainment-best-general-4) |
-| [쿠팡플레이](public/coupang-play.html) | 12월 13일 → 20일, 언급한 곳 중 한 곳이 바뀌었다. | [영상 스트리밍 앱](https://www.genrank.com/ko-kr/q/video-streaming-apps-ko) |
-| [전지적 독자 시점](public/omniscient-reader.html) | 12월 20일, 첫 언급을 판독한 5곳과 전체 6곳을 구별한다. | [판타지 웹소설](https://www.genrank.com/ko-kr/q/manga-best-web-novel) |
+| [펜타포트](https://genrank-just-enough.vercel.app/pentaport.html) · [공유 그림](public/share-pentaport.png) | 12월 6일 → 13일, 전체 언급이 같아도 첫 언급이 줄었다. | [국내 음악 페스티벌](https://www.genrank.com/ko-kr/q/entertainment-best-general-4) |
+| [서울재즈페스티벌](https://genrank-just-enough.vercel.app/seoul-jazz.html) · [공유 그림](public/share-seoul-jazz.png) | 12월 13일 → 20일, 전체 언급은 늘고 첫 언급은 사라졌다. | [국내 음악 페스티벌](https://www.genrank.com/ko-kr/q/entertainment-best-general-4) |
+| [쿠팡플레이](https://genrank-just-enough.vercel.app/coupang-play.html) · [공유 그림](public/share-coupang-play.png) | 12월 13일 → 20일, 언급한 곳 중 한 곳이 바뀌었다. | [영상 스트리밍 앱](https://www.genrank.com/ko-kr/q/video-streaming-apps-ko) |
+| [전지적 독자 시점](https://genrank-just-enough.vercel.app/omniscient-reader.html) · [공유 그림](public/share-omniscient-reader.png) | 12월 20일, 첫 언급을 판독한 5곳과 전체 6곳을 구별한다. | [판타지 웹소설](https://www.genrank.com/ko-kr/q/manga-best-web-novel) |
 
 2026년 실측값에 근거해 만든 연습용 제목이다. 같은 이름의 식별자와 같은 AI의 식별자로 두 주를 연결한다. 순서와 무관한 언급 수가 같고 해당 AI가 달라진 이름만 따로 찾는다. 비교할 수 없는 측정 방식, 모델 구성 변화, 판독 불가가 있는 경우 해당 비교를 보류한다. 답변 순서는 추천 품질이나 선호도 순위를 뜻하지 않는다.
 
@@ -52,7 +84,7 @@ AI 6곳 중 1곳, ‘namu.wiki’ 인용
 
 ### 직접 입력으로 확인하기
 
-1. 내려받은 [화면 파일](public/index.html)을 브라우저로 직접 연다. 실측 서버에서는 **예시 보기**를 누른다. 가상 예시에서 **해당 AI 보기**를 누르면 AI B의 두 번째 이름이 ‘노을빛 축제’임을 알 수 있다.
+1. 내려받은 [화면 파일](public/pentaport.html)을 브라우저로 직접 연다. 실측 서버에서는 **예시 보기**를 누른다. 가상 예시에서 **해당 AI 보기**를 누르면 AI B의 두 번째 이름이 ‘노을빛 축제’임을 알 수 있다.
 2. **제목 직접 입력**에 `AI 여섯 곳 중 세 곳이 ‘노을빛 축제’를 가장 먼저 언급했다.`를 넣는다. **제목 검토하기**를 누르면 첫 언급이 1곳이므로 수정을 권한다.
 3. 수량을 고치려면 교정안의 **제목** 또는 **본문**을 고른다. ‘세 곳’을 살리고 싶다면 **언급으로 검토**를 눌러 순서에 관계없는 언급 수를 확인한다. **입력한 제목으로 돌아가기**로 원문을 복원할 수 있다.
 4. 교정안과 근거를 복사하거나 **근거 카드 저장**을 누른다. 카드의 **텍스트로 보기 · 직접 복사**를 열어 내용을 선택할 수도 있다. 가상 값은 출력물에도 예시라고 쓴다.
@@ -99,7 +131,7 @@ AI 6곳 중 1곳, ‘namu.wiki’ 인용
 
 실측 모드는 음악 페스티벌, 영상 스트리밍 앱, 판타지 웹소설의 세 질문을 허용한다. 측정 주는 최근 12주 중 완료된 주에 한정한다. 2026-12-13 측정 주에서 세 질문 모두 활성 상태임을 확인했다.
 
-## 실행
+## 서버 설정과 추가 시험
 
 Node.js 22.9 이상을 사용한다. 외부 패키지를 설치할 필요가 없다. macOS에서는 저장소 폴더에서 다음 명령을 실행한다. Windows PowerShell에서는 `npm` 대신 `npm.cmd`를 쓸 수 있다.
 
@@ -108,7 +140,7 @@ npm test
 npm start
 ```
 
-[로컬 웹앱](http://127.0.0.1:4311)을 연다. 별도 설정 없이 `public/index.html`을 파일로 직접 열어도 예시를 쓸 수 있다.
+[로컬 웹앱](http://127.0.0.1:4311)을 연다. 별도 설정 없이 `public/pentaport.html`을 파일로 직접 열어도 예시를 쓸 수 있다.
 
 배포본 시작과 비공개 경로 차단은 `npm run smoke`, 집계와 제목 재입력 대조는 `npm run check-editions`로 확인한다. 두 명령은 외부 API를 호출하지 않는다. [배포 전 점검](DEPLOY.md)에 서버 설정과 재현 절차가 있고 [사용성 과제](USABILITY.md)에 편집자용 과제와 진행자 기록지가 있다.
 
@@ -134,7 +166,7 @@ npm start
 
 - 2026-12-18~19 KST에 첫 시제품을 비공개로 개발했다. [공모전 안내](https://www.genrank.com/ko-kr/contest)에 따라 실제 출품은 참가자의 직접 제작 과정, AI 도구 사용 범위, 공개 커밋과 배포본 일치 여부 등을 별도로 확인해야 한다.
 - OpenAI Codex를 공개 자료 검토, 발상, 시제품 설계, JavaScript·HTML·CSS와 SVG 작성, 시험 및 문서화에 사용했다. 같은 개발 환경에서 두 시제품에 공통으로 만든 부분은 Node.js 요청 처리와 API 읽기 코드인 `adapter.mjs`와 그 시험이다. 각 저장소에 별도로 보관하며 다른 저장소가 없어도 실행된다.
-- 실행 중 별도 생성형 AI 호출, 외부 글꼴, 추적 코드가 없다. 예시 자료는 허구다. 브라우저 점검에는 Chrome과 Playwright를 사용했다. 2026-12-19 KST에 실제 API로 완료된 측정 주 목록과 세 질문의 응답 18개를 대조했다. 당시에는 비공개로 시험했다.
+- 실행 중 별도 생성형 AI 호출, 외부 서버로의 글꼴 요청, 추적 코드가 없다. 예시 자료는 허구다. 브라우저 점검에는 Chrome과 Playwright를 사용했다. 2026-12-19 KST에 실제 API로 완료된 측정 주 목록과 세 질문의 응답 18개를 대조했다. 당시에는 비공개로 시험했다.
 - 2026-12-19 KST에 OpenAI Codex로 제목 수량 판정, 주차 선택 유지, 근거 카드와 테스트를 추가했다. 자동 시험은 로컬 모의 응답을 사용한다. 내장 브라우저에서 가상 예시와 작은 화면, 텍스트 미리보기 및 PNG 저장을 점검했다.
 - 같은 날 OpenAI Codex로 제목 입력과 복원, AI별 순번·도메인 비교, 교정 화면과 카드 디자인, 서버 캐시 복원 기능을 구현했다. 교정 표시는 SVG, PNG는 브라우저 Canvas로 그린다. 이미지 생성 API를 사용하지 않았다. 320·390·768·1024px 브라우저 폭에서 확인했으며 실물 휴대폰 검증은 남아 있다.
 - 이어서 OpenAI Codex로 한글 수량 입력, 제목·본문 교정안, 이전 측정과의 비교, 비교 카드와 자동 시험을 추가했다. 2026년 12월 6일·13일 축제 질문의 실측값을 대조했다. 자동 시험 43개가 통과했다.
@@ -142,3 +174,4 @@ npm start
 - 같은 날 OpenAI Codex로 일괄 검토, 교정표 재사용, 수량만 교정, 반례와 주간 비교 시각화, 교정표 PNG, 원본 응답 대조와 시험을 구현했다. 아이콘은 SVG로 작성했다. 59개 자동 시험이 통과했으며 브라우저 320·390·768·1024px에서 교정표를 점검했다.
 - 2026-12-21 KST에 OpenAI Codex로 Vercel 함수와 배포 설정을 추가하고 운영 주소에서 측정 주 비교, 제목 세 건 교정, 재검토와 PNG 저장을 확인했다. 자동 시험 61개가 통과했다. 시연 영상 제작에도 Codex를 사용했다.
 - 2026-12-24 KST에 OpenAI Codex로 실측 기록 4편, 교정할 제목 자동 탐색, 원고 파일 교정과 별도 코드 검토, 페이지별 공유 그림과 모바일 시험을 진행했다. 공유용 PNG는 실측 교정문과 직접 작성한 SVG를 브라우저에서 렌더링했다. 화면 폭 320·360·390·430·768·1024·1440px에서 확인했다. 실물 휴대폰과 외부 편집자 관찰은 미확인이다.
+- 2026-12-25 KST에 OpenAI Codex와 Figma로 AI 리터러시 문제와 해설, 조합을 고르는 실험, 저장과 재방문, 활동지 인쇄를 설계하고 구현했다. 기존 세 질문에서 식별자 기준 1,090쌍을 대조했다. 8개 주소의 첫 HTML과 공유 정보를 점검하고 Chromium으로 320·360·390·430·768·1024·1440px 화면을 확인했다. 새 측정 주 도착과 통신 오류는 모의 응답으로 시험했다.

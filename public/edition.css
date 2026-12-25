@@ -1,4 +1,27 @@
 /* The published page and the live desk have independent dates. */
+.logo a{color:inherit;text-decoration:none}
+.trail,.citation,.liveRef{font-weight:650;color:var(--teal);text-underline-offset:4px}
+.trail{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;border-bottom:1px solid var(--line)}
+.trail a,.citation,.liveRef{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--teal)}
+.witness .citation{color:inherit;font-size:inherit;text-decoration-color:#92b0b9;min-height:42px}
+.weekRow .citation{color:inherit;font-size:inherit}
+.mast{background:var(--cream);border:0}
+.mast .wrap{border-bottom:1px solid var(--midnight)}
+.logo h1,#story #finding,#newsFinding strong,.deskHeading h2{font-family:var(--display);font-weight:900}
+.witness{background:var(--midnight)}
+.storyLead .corrected .citation{width:fit-content;display:flex}
+.byline .citation{min-height:36px}
+#story .witness li{padding-block:4px}
+@media(max-width:620px){
+ .storyLead .byline{gap:3px 8px}
+ .byline .citation{font-size:13px}
+ #story .storyName{margin-top:6px}
+ .storyLead .corrected{padding-bottom:0}
+ .storyLead .corrected span{display:block;text-wrap:balance}
+ .witness li:has(.citation){padding:3px 0}
+ .witness .citation{font-size:13px}
+ .witness strong{max-width:54%}
+}
 #story{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);background:#fffdf8;margin:22px 0 0;border:1px solid #d5dade;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
 .storyLead,.witness{padding:clamp(24px,2.55vw,38px)}
 .mission{display:none}

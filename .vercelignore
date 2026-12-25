@@ -8,6 +8,10 @@
 !public/*.html
 !public/*.svg
 !public/share-*.png
+!public/robots.txt
+!public/fonts.txt
+!public/*.woff2
+!public/sitemap.xml
 !adapter.mjs
 !cache.mjs
 !source.mjs

@@ -14,7 +14,12 @@ const assets = new Map([
   ['/mark.svg','image/svg+xml'],
   ['/manuscript.js','text/javascript'], ['/paper-file.js','text/javascript'],
   ['/edition.css','text/css'],
-  ...['index','seoul-jazz','coupang-play','omniscient-reader'].flatMap(name=>[
+  ['/sitemap.xml','application/xml'], ['/robots.txt','text/plain'],
+  ['/fonts.txt','text/plain'], ['/numbers.woff2','font/woff2'], ['/serif.woff2','font/woff2'],
+  ['/sans.woff2','font/woff2'], ['/type.css','text/css'],
+  ['/practice.css','text/css'], ['/practice.js','text/javascript'], ['/pairs.js','text/javascript'],
+  ...['index','pentaport','seoul-jazz','coupang-play','omniscient-reader',
+    'q-entertainment-best-general-4','q-video-streaming-apps-ko','q-manga-best-web-novel'].flatMap(name=>[
     ['/'+name+'.html','text/html'], ['/share-'+name+'.png','image/png'],
   ]),
 ])

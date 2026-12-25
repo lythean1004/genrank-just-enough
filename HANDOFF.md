@@ -1,5 +1,11 @@
 # 딱 그만큼만 개발 인계
 
+## 2026-12-25 12시대 KST · AI 리터러시 개선본
+
+- 기준은 6a48952다. OpenAI Codex와 Figma를 이용해 판단 연습과 기존 교정 도구를 연결했다. 첫 화면은 `scripts/build-practice.mjs`, 교정 도구 공통 틀은 `public/pentaport.html`이다. `npm run pages` 후 `npm run check-pages`, `npm test`를 실행한다.
+- 답변 ID별 언급 자료를 로컬 실측 캐시와 다시 대조했고 세 질문의 1,090쌍을 확인했다. 독서 모임은 이미 읽은 작품을 제외한다. 새 주 자동 대조는 두 이름을 저장했을 때에만 작동한다. 실물 휴대폰, 참여자 관찰과 새 운영본은 미확인이다.
+- 로컬 개선 작업으로 푸시·공개 배포·재제출은 하지 않았다. 기존 영상은 이전 원고 교정 화면을 보여 준다. 차기 제출 전 화면 일치 여부를 확인한다.
+
 2026-12-21 KST · F01-I101 v2 · 기사 제목 교정 · Vercel 배포
 
 - Mac에서는 `~/Documents/gongmojeon/genrank-just-enough`에서 작업한다. `origin/main`은 [lythean1004/genrank-just-enough](https://github.com/lythean1004/genrank-just-enough), `passport`는 외장 드라이브의 원본이다. 같은 작업 계정에서 여러 프로젝트를 다루므로 이 폴더만 수정하고 현재 디렉터리와 원격을 먼저 대조한다. 다른 저장소의 키와 개인정보는 사용하지 않는다.

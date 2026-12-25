@@ -41,17 +41,17 @@ console.log(dir)
       await fit(nojs,r.page+' noJS')
       assert.equal(await nojs.locator('#storySource').getAttribute('href'),r.link)
       assert.ok(await nojs.locator('#fixedTitle').isVisible())
-      if (r.page==='index') await shot(nojs,'static')
+      if (r.page==='pentaport') await shot(nojs,'static')
     }
     await nojs.close()
     for (const width of [390,320,360,430,768,1024,1440]) {
       const p=await open(width,width>=768?960:844)
       for (const r of records) {
-        const url=base+'/'+(r.page==='index'?'':r.page+'.html')
+        const url=base+'/'+r.page+'.html'
         await p.goto(url)
         await p.locator('#openFile').waitFor()
         await fit(p,r.page+' '+width)
-        if (width===390 || (width===1440&&r.page==='index') || width===320&&r.page==='index') await shot(p,r.page+'-'+width)
+        if (width===390 || (width===1440&&r.page==='pentaport') || width===320&&r.page==='pentaport') await shot(p,r.page+'-'+width)
         if (!await p.locator('#mode[data-demo=true]').count()) {
           assert.equal(await p.locator('#question').inputValue(),r.slug)
           assert.equal(await p.locator('#source').getAttribute('href'),r.link)
@@ -68,7 +68,7 @@ console.log(dir)
       }
       console.log(width+'px · '+records.length+' pages, archive dialogs OK')
       if (width===390) {
-        await p.goto(base+'/')
+        await p.goto(base+'/pentaport.html')
         await p.locator('#openFile').click()
         const demo=await p.locator('#mode[data-demo=true]').count()
         if (!demo) {
@@ -143,7 +143,7 @@ console.log(dir)
     }
     const offline=await open(390,844)
     await offline.route('**/api/weeks',r=>r.abort())
-    await offline.goto(base+'/')
+    await offline.goto(base+'/pentaport.html')
     await offline.locator('#retry').waitFor()
     await offline.locator('#tryStory').click()
     await offline.locator('#saveFile').click()
@@ -154,7 +154,7 @@ console.log(dir)
       if (url.searchParams.get('week')==='2026-12-13') return route.abort()
       await route.continue()
     })
-    await partial.goto(base+'/')
+    await partial.goto(base+'/pentaport.html')
     await partial.locator('#openFile').waitFor()
     if (await partial.locator('#week').inputValue()==='2026-12-20') {
       await partial.getByText(/근거 비교만 중단/).waitFor()

@@ -12,6 +12,14 @@ function textElement(tag, s, className = '') {
   el.className = className
   return el
 }
+function cite(link,label) {
+  const a=textElement('a',label+' ↗','citation')
+  a.href=link
+  a.target='_blank'
+  a.rel='noopener'
+  a.setAttribute('aria-label',label+' · GenRank.com 원본 질문')
+  return a
+}
 function showChanges(messages) {
   $('changeNote').textContent = messages.join(' ')
   $('changeNote').hidden = !messages.length
@@ -69,6 +77,7 @@ function renderEvidence(review, report, domain, within, id) {
       for (const d of new Set(row.domains)) sites.append(textElement(d && d === domain ? 'mark' : 'span', d || '도메인 미상'),' ')
       info.append(sites)
     }
+    if (report.link) info.append(cite(report.link,state.data.week+' · GenRank.com'))
     item.append(line,info)
     return item
   }))
@@ -191,6 +200,12 @@ function refresh(choice = $('claim').value || 'all', messages = [], entered = nu
   renderEvidence(review, report, domain, within, id)
   $('dataNote').textContent = data.demo ? '가상 예시로 연습 중입니다. 실제 서비스의 측정값과 무관합니다.' : '측정 주 ' + data.week + ' · 한국어 전국 질문 · 한 주 단위 자체 집계'
   $('source').hidden = !report.link
+  for (const a of document.querySelectorAll('.liveRef')) {
+    a.hidden=!report.link
+    a.textContent=report.link?data.week+' · GenRank.com 원본 질문 ↗':''
+    if (report.link) a.href=report.link
+    else a.removeAttribute('href')
+  }
   if (report.link) $('source').href = report.link
   else $('source').removeAttribute('href')
   $('contestLink').hidden = !data.demo
@@ -225,6 +240,10 @@ function lock(message, error = false) {
   $('target').replaceChildren()
   updatePickers()
   $('openFile').hidden = $('workSource').hidden = true
+  for (const a of document.querySelectorAll('.liveRef')) {
+    a.hidden=true
+    a.removeAttribute('href')
+  }
   $('dataNote').textContent = ''
   $('contestLink').hidden = false
 }
@@ -456,6 +475,7 @@ function renderComparison(result) {
       item.append(track)
     }
     item.append(verdict, textElement('small',w.detail))
+    if (link) item.append(cite(link,'GenRank.com'))
     return item
   }))
   $('weekSummary').replaceChildren()
@@ -477,7 +497,8 @@ function renderComparison(result) {
       const label = cell.value === true ? '✓ ' + cell.label : cell.label
       return textElement('span',label,cell.value === true ? 'positive' : cell.value === false ? '' : 'unread')
     })
-    const service = textElement('strong',row.name)
+    const service = textElement('strong',link?'':row.name)
+    if (link) service.append(cite(link,row.name))
     if (row.changed) service.append(textElement('small','변경'))
     return rowOf([service,...cells])
   }))
@@ -616,7 +637,20 @@ async function showCard(report,button,isCurrent=()=>true) {
   dialog.showModal()
   dialog.scrollTop = 0
 }
-const worksheet=initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSelect,fetchEdition,showCard})
-initPaperFile({state,$,textElement,copyOrSelect,fetchEdition})
+const worksheet=initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSelect,fetchEdition,showCard,cite})
+initPaperFile({state,$,textElement,copyOrSelect,fetchEdition,cite})
 for (const el of document.querySelectorAll('.tools,.workbench,.storyButtons')) el.hidden=false
-init()
+// The workbench starts hidden. Restore a direct link after data and web
+// fonts settle, unless someone already navigated or started reading.
+const direct=location.hash==='#workbench'
+let moved=false
+const interacted=()=>{moved=true}
+if(direct){
+  for(const event of ['pointerdown','keydown','wheel','touchstart']) window.addEventListener(event,interacted,{passive:true})
+  $('workbench').scrollIntoView({block:'start'})
+}
+Promise.all([init(),document.fonts?.ready]).then(()=>{
+  if(!direct)return
+  for(const event of ['pointerdown','keydown','wheel','touchstart'])window.removeEventListener(event,interacted)
+  if(!moved && location.hash==='#workbench')$('workbench').scrollIntoView({block:'start'})
+})

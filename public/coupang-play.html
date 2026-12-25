@@ -17,10 +17,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="쿠팡플레이 · 두 주 모두 5곳이 언급했지만, 같은 5곳은 아닙니다.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="쿠팡플레이 · 영상 스트리밍 앱 AI 인용 제목 교정 | 딱 그만큼만">
+  <meta name="twitter:description" content="쿠팡플레이 · 2026-12-13 → 2026-12-20. 두 주 모두 5곳이 언급했지만, 같은 5곳은 아닙니다. 제목에 쓴 숫자는 맞습니다. 지난 호에 인용한 AI 이름까지 그대로 옮기면 한 곳이 틀립니다.">
+  <meta name="twitter:image:alt" content="쿠팡플레이 · 두 주 모두 5곳이 언급했지만, 같은 5곳은 아닙니다.">
+  <meta property="og:image:type" content="image/png">
   <meta name="twitter:image" content="https://genrank-just-enough.vercel.app/share-coupang-play.png">
   <!-- meta:end -->
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="type.css">
   <link rel="stylesheet" href="edition.css">
   <script defer src="logic.js"></script>
   <script defer src="compare.js"></script>
@@ -48,7 +53,7 @@
  <symbol id="inspect" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
 </svg>
 <header class="mast"><div class="wrap">
- <div class="logo"><img src="mark.svg" width="35" height="35" alt=""><h1>딱 그만큼만</h1><span>뉴스레터 발행 전, AI 언급 수를 원고에서 바로 교정하세요.</span></div>
+ <div class="logo"><img src="mark.svg" width="35" height="35" alt=""><h1><a href="index.html">딱 그만큼만</a></h1><span>뉴스레터 발행 전, AI 언급 수를 원고에서 바로 교정하세요.</span></div>
  <div class="tools" hidden>
    <button type="button" id="example"><svg><use href="#switch"/></svg><span>예시 보기</span></button>
    <button id="about" aria-label="사용법"><svg><use href="#help"/></svg><span>사용법</span></button>
@@ -72,11 +77,11 @@
    <script type="application/json" id="sampleProof">{"source":"# 주간 뉴스레터 · 교정 연습\n\n## AI 6곳 중 5곳, ‘쿠팡플레이’ 언급\n\n## AI 6곳 중 0곳, ‘쿠팡플레이’ 첫 언급\n\n## AI 6곳 중 3곳, ‘디즈니+’ 언급\n\n측정 주 2026-12-20 · 가장 좋은 영상 스트리밍 앱은?\nhttps://www.genrank.com/ko-kr/q/video-streaming-apps-ko\n","rows":[{"line":3,"index":4,"title":"AI 6곳 중 5곳, ‘쿠팡플레이’ 언급","long":false,"status":"changed","reason":"수량은 같지만 근거가 바뀌었습니다. 빠진 AI는 Google AI Overviews, 새로 해당하는 AI는 Naver AI Briefing."},{"line":5,"index":8,"title":"AI 6곳 중 0곳, ‘쿠팡플레이’ 첫 언급","long":false,"status":"accept","reason":"첫 언급 0/6   ·   언급 5/6"},{"line":7,"index":12,"title":"AI 6곳 중 3곳, ‘디즈니+’ 언급","long":false,"status":"reject","reason":"첫 언급 0/6   ·   언급 5/6","start":11,"raw":"3곳","offset":8,"focus":"5곳"}]}</script>
    <div class="storyLead">
     <p class="mission">뉴스레터 발행 전, AI 언급 수를 원고에서 바로 교정하세요.</p>
-    <div class="byline"><b>실측 교정 기록</b> <span>측정 주 <time datetime="2026-12-13">2026.12.13</time> → <time datetime="2026-12-20">12.20</time></span></div>
+    <div class="byline"><b>실측 교정 기록</b> <span>측정 주 <time datetime="2026-12-13">2026.12.13</time> → <time datetime="2026-12-20">12.20</time></span> <a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · GenRank.com 실측 · GenRank.com 원본 질문">GenRank.com 실측 ↗</a></div>
     <p class="storyName">쿠팡플레이</p>
     <h2 id="finding">두 주 모두 5곳이 언급했지만,<br>같은 5곳은 아닙니다.</h2>
     <p class="why">제목에 쓴 숫자는 맞습니다. 지난 호에 인용한 AI 이름까지 그대로 옮기면 한 곳이 틀립니다.</p>
-    <p class="corrected"><b>수량 유지 · 근거 교체</b><span id="fixedTitle">AI 6곳 중 <ins>5곳</ins>, ‘쿠팡플레이’ 언급</span></p>
+    <p class="corrected"><b>수량 유지 · 근거 교체</b><span id="fixedTitle">AI 6곳 중 <ins>5곳</ins>, ‘쿠팡플레이’ 언급</span><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · 원문 대조 · GenRank.com 원본 질문">원문 대조 ↗</a></p>
     <div class="storyButtons" hidden>
      <button id="tryStory" aria-haspopup="dialog">지난 호 원고 고쳐보기 <svg><use href="#pen"/></svg></button>
      <button id="copyStory"><svg><use href="#copy"/></svg><span>이 기록 복사</span></button>
@@ -87,14 +92,15 @@
     <div class="evidenceTitle"><div><b>12.13 → 12.20 · AI 6곳</b><h3>언급한 AI가 바뀐 자리</h3></div>
      <svg aria-hidden="true" viewBox="0 0 120 82"><use href="#illustration"/></svg>
     </div>
-    <ul id="witnessRows"><li><strong>Google AI Overviews</strong><span>세 번째 <i>→</i> 미언급</span></li><li><strong>Naver AI Briefing</strong><span>미언급 <i>→</i> 세 번째</span></li></ul>
-    <details><summary>나머지 4곳의 언급 순서</summary><ul><li><strong>Claude Haiku 5.5</strong><span>13번째 <i>→</i> 13번째</span></li><li><strong>Gemini 3.5 Flash-Lite</strong><span>두 번째 <i>→</i> 두 번째</span></li><li><strong>GPT-6 Luna</strong><span>세 번째 <i>→</i> 네 번째</span></li><li><strong>Naver AI Tab</strong><span>세 번째 <i>→</i> 5번째</span></li></ul></details>
+    <ul id="witnessRows"><li><strong><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · Google AI Overviews · GenRank.com 원본 질문">Google AI Overviews ↗</a></strong><span>세 번째 <i>→</i> 미언급</span></li><li><strong><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · Naver AI Briefing · GenRank.com 원본 질문">Naver AI Briefing ↗</a></strong><span>미언급 <i>→</i> 세 번째</span></li></ul>
+    <details><summary>나머지 4곳의 언급 순서</summary><ul><li><strong><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · Claude Haiku 5.5 · GenRank.com 원본 질문">Claude Haiku 5.5 ↗</a></strong><span>13번째 <i>→</i> 13번째</span></li><li><strong><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · Gemini 3.5 Flash-Lite · GenRank.com 원본 질문">Gemini 3.5 Flash-Lite ↗</a></strong><span>두 번째 <i>→</i> 두 번째</span></li><li><strong><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · GPT-6 Luna · GenRank.com 원본 질문">GPT-6 Luna ↗</a></strong><span>세 번째 <i>→</i> 네 번째</span></li><li><strong><a class="citation" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener" aria-label="영상 스트리밍 앱 · Naver AI Tab · GenRank.com 원본 질문">Naver AI Tab ↗</a></strong><span>세 번째 <i>→</i> 5번째</span></li></ul></details>
     <div class="origin"><p>“가장 좋은 영상 스트리밍 앱은?”</p>
     <a id="storySource" href="https://www.genrank.com/ko-kr/q/video-streaming-apps-ko" target="_blank" rel="noopener">출처: GenRank.com 원본 질문 ↗</a>
     <small>2026.12.13 v7.1 → 2026.12.20 v7.2</small></div>
    </div>
   </article>
-  <nav class="editions" aria-label="주제별 실측 교정 기록"><a href="index.html">펜타포트</a>
+  <nav class="trail" aria-label="판단 연습"><a href="index.html">딱 그만큼만 · 첫 화면</a><a href="q-video-streaming-apps-ko.html">영상 스트리밍 앱 판단 연습 →</a></nav>
+  <nav class="editions" aria-label="주제별 실측 교정 기록"><a href="pentaport.html">펜타포트</a>
     <a href="seoul-jazz.html">서울재즈페스티벌</a>
     <a href="coupang-play.html" aria-current="page">쿠팡플레이</a>
     <a href="omniscient-reader.html">전지적 독자 시점</a></nav>
@@ -130,6 +136,7 @@
       <div class="caption">교정 전 <span id="verdict" role="status"></span></div>
       <button id="write"><svg><use href="#pen"/></svg><span>제목 직접 입력</span></button>
     </div>
+    <a class="liveRef" hidden target="_blank" rel="noopener"></a>
     <h2 id="draft"><span id="subject"></span><span id="quantity"><span id="marked">
       <span id="amount" aria-hidden="true"></span>
       <svg class="ring" viewBox="0 0 112 68" preserveAspectRatio="none" aria-hidden="true"><path d="M94 10C66-4 16 4 6 31S48 68 82 59s33-46-9-49" /></svg>
@@ -161,6 +168,7 @@
        <h3 id="sentence"></h3>
        <small id="limit"></small>
        <p id="detail"></p>
+       <a class="liveRef" hidden target="_blank" rel="noopener"></a>
       </div>
     </div>
     <div class="actions">
@@ -177,7 +185,7 @@
     <p class="evidenceHint"><span>행을 눌러 순서와 인용처 확인</span><span id="site"></span></p>
    </aside>
  </div>
- <footer class="meta"><div><span id="dataNote"></span> <a id="contestLink" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">GenRank.com 공모전 ↗</a></div></footer>
+ <footer class="meta"><div><span id="dataNote"></span> <a class="liveRef" hidden target="_blank" rel="noopener"></a> <a id="contestLink" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">GenRank.com 공모전 ↗</a></div></footer>
  </div>
  <div id="toast" role="status" hidden></div>
 </main>

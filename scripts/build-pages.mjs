@@ -1,11 +1,10 @@
 import {readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const site='https://genrank-just-enough.vercel.app/'
+import {metadata,esc} from './metadata.mjs'
 const records=JSON.parse(await readFile(new URL('edition-notes.json',import.meta.url)))
 const root=new URL('../public/',import.meta.url)
-const template=await readFile(new URL('index.html',root),'utf8')
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const titleOf={index:'펜타포트', 'seoul-jazz':'서울재즈페스티벌','coupang-play':'쿠팡플레이','omniscient-reader':'전지적 독자 시점'}
+const template=await readFile(new URL('pentaport.html',root),'utf8')
+const titleOf={pentaport:'펜타포트', 'seoul-jazz':'서울재즈페스티벌','coupang-play':'쿠팡플레이','omniscient-reader':'전지적 독자 시점'}
 const short=d=>d.slice(5).replace('-','.')
 const date=d=>d.replaceAll('-','.')
 function finding(r) {
@@ -32,24 +31,9 @@ function page(r) {
   const [a,b,why]=finding(r).map(esc)
   const title=esc(titleOf[r.page]+' · '+r.label+' AI 인용 제목 교정 | 딱 그만큼만')
   const description=esc(r.name)+' · '+old+' → '+now+'. '+a+' '+b+' '+why
-  const url=site+(r.page==='index'?'':r.page+'.html')
-  const image=site+'share-'+r.page+'.png'
-  const alt=esc(r.name)+' · '+a+' '+b
-  const head=`<title>${title}</title>
-  <meta name="description" content="${description}">
-  <link rel="canonical" href="${url}">
-  <meta property="og:type" content="article">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="${title}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${image}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${alt}">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="${image}">`
-  const row=({name,from,to})=>`<li><strong>${esc(name)}</strong><span>${esc(from)} <i>→</i> ${esc(to)}</span></li>`
+  const head=metadata(r.page,title,description,esc(r.name)+' · '+a+' '+b)
+  const source=(label)=>`<a class="citation" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="${esc(r.label)} · ${label} · GenRank.com 원본 질문">${label} ↗</a>`
+  const row=({name,from,to})=>`<li><strong>${source(esc(name))}</strong><span>${esc(from)} <i>→</i> ${esc(to)}</span></li>`
   const changed=r.evidence.filter(e=>e.unknown||e.changed).sort((a,b)=>Number(b.unknown)-Number(a.unknown))
   const others=r.evidence.filter(e=>!e.unknown&&!e.changed)
   const tabs=records.map(item=>`<a href="${item.page}.html"${item.page===r.page?' aria-current="page"':''}>${esc(titleOf[item.page])}</a>`).join('\n    ')
@@ -60,11 +44,11 @@ function page(r) {
    <script type="application/json" id="sampleProof">${JSON.stringify(r.sample).replaceAll('<','\\u003c')}</script>
    <div class="storyLead">
     <p class="mission">뉴스레터 발행 전, AI 언급 수를 원고에서 바로 교정하세요.</p>
-    <div class="byline"><b>실측 교정 기록</b> <span>측정 주 <time datetime="${old}">${date(old)}</time> → <time datetime="${now}">${short(now)}</time></span></div>
+    <div class="byline"><b>실측 교정 기록</b> <span>측정 주 <time datetime="${old}">${date(old)}</time> → <time datetime="${now}">${short(now)}</time></span> ${source("GenRank.com 실측")}</div>
     <p class="storyName">${esc(r.name)}</p>
     <h2 id="finding">${a}<br>${b}</h2>
     <p class="why">${why}</p>
-    <p class="corrected"><b>${verdict}</b><span id="fixedTitle">${markup}</span></p>
+    <p class="corrected"><b>${verdict}</b><span id="fixedTitle">${markup}</span>${source("원문 대조")}</p>
     <div class="storyButtons" hidden>
      <button id="tryStory" aria-haspopup="dialog">지난 호 원고 고쳐보기 <svg><use href="#pen"/></svg></button>
      <button id="copyStory"><svg><use href="#copy"/></svg><span>이 기록 복사</span></button>
@@ -82,6 +66,7 @@ function page(r) {
     <small>${date(old)} v${r.versions[0]} → ${date(now)} v${r.versions[1]}</small></div>
    </div>
   </article>
+  <nav class="trail" aria-label="판단 연습"><a href="index.html">딱 그만큼만 · 첫 화면</a><a href="q-${r.slug}.html">${esc(r.label)} 판단 연습 →</a></nav>
   <nav class="editions" aria-label="주제별 실측 교정 기록">${tabs}</nav>`
   return template.replace(/<!-- meta:start -->[\s\S]*?<!-- meta:end -->/,()=>'<!-- meta:start -->\n  '+head+'\n  <!-- meta:end -->')
     .replace(/<!-- edition:start -->[\s\S]*?<!-- edition:end -->/,()=>'<!-- edition:start -->\n  '+story+'\n <!-- edition:end -->')

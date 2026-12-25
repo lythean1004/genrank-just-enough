@@ -1,5 +1,5 @@
 'use strict'
-function initPaperFile({state,$,textElement,copyOrSelect,fetchEdition}) {
+function initPaperFile({state,$,textElement,copyOrSelect,fetchEdition,cite}) {
   const dialog=$('manuscript'), input=$('fileInput'), status=$('fileStatus')
   const story=$('story').dataset
   const source=$('storySource')
@@ -85,6 +85,8 @@ function initPaperFile({state,$,textElement,copyOrSelect,fetchEdition}) {
         toggle.prepend(box)
         heading.append(toggle)
       }
+      const href=$('fileBasis').querySelector('a')?.href
+      if (href) label.append(' ',cite(href,'원문'))
       heading.prepend(label)
       item.append(heading,title,textElement('small',r.reason))
       $('fileRows').append(item)

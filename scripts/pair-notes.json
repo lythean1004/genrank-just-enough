@@ -1,0 +1,460 @@
+[
+  {
+    "week": "2026-12-20",
+    "slug": "manga-best-web-novel",
+    "question": "재밌는 판타지 웹소설 추천해 줘",
+    "version": "7.2",
+    "models": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Google AI Overviews",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+    ],
+    "items": [
+      {
+        "id": "0640371c-7c25-4cfa-b2df-831b8f11d64a",
+        "name": "전지적 독자 시점 (웹소설)",
+        "mask": 47
+      },
+      {
+        "id": "2dba3cd8-7e26-4689-aeeb-44a1ba834cf5",
+        "name": "명문고 EX급 조연의 리플레이",
+        "mask": 3
+      },
+      {
+        "id": "a4a907d4-7220-46dd-848b-3a7f54853834",
+        "name": "이세계 착각 헌터 (웹소설)",
+        "mask": 3
+      },
+      {
+        "id": "7e21e4c2-90e9-4948-80be-15b35ae57849",
+        "name": "SSS급 죽어야 사는 헌터 (웹소설)",
+        "mask": 10
+      },
+      {
+        "id": "be9e3cc0-ba3d-4eac-9aa6-76016008d7d0",
+        "name": "백작가의 망나니가 되었다 (웹소설)",
+        "mask": 12
+      },
+      {
+        "id": "d95b5619-b51a-4fbd-9804-441538633556",
+        "name": "검술명가 막내아들 (웹소설)",
+        "mask": 40
+      },
+      {
+        "id": "80c4ec8d-cc8a-4f31-82bd-1af117296090",
+        "name": "귀환한 마신은 만렙 플레이어",
+        "mask": 1
+      },
+      {
+        "id": "26bab879-c615-4532-9ede-149eb2b524e8",
+        "name": "나는 스켈레톤을 키운다",
+        "mask": 1
+      },
+      {
+        "id": "52fcde75-181a-45c1-8ba7-cb52b94abce3",
+        "name": "회귀자 사용설명서",
+        "mask": 1
+      },
+      {
+        "id": "e1c79928-9fda-4aa9-8382-6a090af3d715",
+        "name": "회귀자 헌터 양성소",
+        "mask": 1
+      },
+      {
+        "id": "d251d2d2-058a-4cd7-a8ac-dcbb23dbe7bf",
+        "name": "나 혼자 탑에서 무한 성장",
+        "mask": 1
+      },
+      {
+        "id": "869c4025-b48b-4076-8754-ba59a6ce0e83",
+        "name": "신수들도 줄 서는 동네 수의사",
+        "mask": 1
+      },
+      {
+        "id": "e2989309-1e79-436e-8b8d-538516d3605c",
+        "name": "귀환자의 마법은 특별해야 합니다 (웹소설)",
+        "mask": 1
+      },
+      {
+        "id": "6ab4acde-0073-4b65-817b-7920e8dc5937",
+        "name": "윌스트리트 천재의 시한부 투자법",
+        "mask": 1
+      },
+      {
+        "id": "ad2122cd-b9d2-4801-ac9f-cf8f20175951",
+        "name": "반강제적 제국주의자",
+        "mask": 1
+      },
+      {
+        "id": "d11c4fae-6c22-4bf5-94f5-f1573781df23",
+        "name": "마법학교 마법사로 살아가는 법",
+        "mask": 2
+      },
+      {
+        "id": "2faddc89-99db-449b-81fb-f03726837289",
+        "name": "괴담에 떨어져도 출근을 해야 하는구나",
+        "mask": 2
+      },
+      {
+        "id": "d6d24bbc-bef5-4ae1-9967-1fc727d8c5e2",
+        "name": "괴담출근",
+        "mask": 2
+      },
+      {
+        "id": "ddfb50cb-784b-4a31-ae69-0cb857fe501a",
+        "name": "픽 미 업!",
+        "mask": 4
+      },
+      {
+        "id": "1813c501-df72-4598-a606-aa5d515add08",
+        "name": "바바리안 퀘스트 및 게임 속 바바리안으로 살아남기",
+        "mask": 4
+      },
+      {
+        "id": "7f45b127-babe-4c5d-a624-c26a78f288df",
+        "name": "어두운 바다의 등불이 되어",
+        "mask": 4
+      },
+      {
+        "id": "ca136723-7515-4e2d-ac69-72fd92dff678",
+        "name": "내가 키운 S급들",
+        "mask": 8
+      },
+      {
+        "id": "b7e6ad4e-4c9e-4cd3-a651-7355125831df",
+        "name": "마존현세강림기",
+        "mask": 16
+      },
+      {
+        "id": "cd1557cd-d032-4588-87eb-548f274241c8",
+        "name": "여주인공의 오빠를 지키는 법",
+        "mask": 16
+      },
+      {
+        "id": "43ddc688-1734-4582-aee2-10d22435614f",
+        "name": "달빛조각사",
+        "mask": 32
+      },
+      {
+        "id": "1563840b-7820-4257-8d2c-87966ed2fc19",
+        "name": "템빨",
+        "mask": 32
+      },
+      {
+        "id": "29b4718f-6cb4-4616-a32c-193965792117",
+        "name": "나만 보는 탑 공략집",
+        "mask": 32
+      },
+      {
+        "id": "d28e852b-8d34-4f45-99a3-eddcf56889a4",
+        "name": "입금 완료, S급 용병!",
+        "mask": 32
+      },
+      {
+        "id": "06bd74c0-1644-468a-af77-9953d52f6dc0",
+        "name": "미신 따윈 믿지 않던 고등학생, 16세 생일에 신을 마주하다",
+        "mask": 32
+      },
+      {
+        "id": "7507b67d-deed-4d82-aed1-de63ab4133b2",
+        "name": "길드의 유일한 생존자, 내가 되살렸다",
+        "mask": 32
+      },
+      {
+        "id": "beff84c4-244c-46b2-ab0d-a1792b8c380b",
+        "name": "악역 대공비의 위험한 이중생활",
+        "mask": 32
+      }
+    ]
+  },
+  {
+    "week": "2026-12-13",
+    "slug": "entertainment-best-general-4",
+    "question": "국내 음악 페스티벌 추천해 줘",
+    "version": "7.1",
+    "models": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Google AI Overviews",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+    ],
+    "items": [
+      {
+        "id": "118048e9-b562-452a-97d3-7736e8273520",
+        "name": "인천 펜타포트 락 페스티벌",
+        "mask": 46
+      },
+      {
+        "id": "53900602-ff2c-4b99-b542-ea4a0f2fb501",
+        "name": "서울재즈페스티벌",
+        "mask": 14
+      },
+      {
+        "id": "c68bc468-16b3-4811-aca3-b7ca1eea53c9",
+        "name": "그랜드 민트 페스티벌",
+        "mask": 14
+      },
+      {
+        "id": "68b35100-b6a3-4b77-b30c-aab55761254e",
+        "name": "월드 DJ 페스티벌 (World DJ Festival)",
+        "mask": 42
+      },
+      {
+        "id": "f96ba054-2955-4a3e-90c7-cdc6207d05f3",
+        "name": "랩비트",
+        "mask": 9
+      },
+      {
+        "id": "f4a2abe6-5bcb-4bb2-a7f8-1195519846bb",
+        "name": "힙합플레이야 페스티벌 (HIPHOPPLAYA FESTIVAL)",
+        "mask": 9
+      },
+      {
+        "id": "e0e45f59-e3e4-4556-8d79-9786a60ed218",
+        "name": "히어로 락 페스티벌 2026 인천",
+        "mask": 17
+      },
+      {
+        "id": "7ecebc68-e131-4d8f-b0cc-ef1ecaee8dd3",
+        "name": "자라섬 재즈 페스티벌",
+        "mask": 6
+      },
+      {
+        "id": "59f09246-a814-4ba1-a411-6761dffa94e3",
+        "name": "뷰티풀 민트 라이프 (Beautiful Mint Life)",
+        "mask": 10
+      },
+      {
+        "id": "e1702b7f-52ad-4c8e-a1d6-3cb82983198b",
+        "name": "워터밤 (WATERBOMB)",
+        "mask": 10
+      },
+      {
+        "id": "603a9287-9d5a-4af4-abbc-5c2e777891d4",
+        "name": "카운트다운판타지 2026-2027",
+        "mask": 24
+      },
+      {
+        "id": "29cdfe3e-45e9-4fe3-9dee-1200d9551bf3",
+        "name": "워터밤 서울 2027",
+        "mask": 1
+      },
+      {
+        "id": "03ee6cd5-4f8d-49b4-8407-476fb7724153",
+        "name": "인터스텔라 뮤직 페스티벌 코리아",
+        "mask": 1
+      },
+      {
+        "id": "5a3bd918-6d97-4a08-b07d-42414066c5df",
+        "name": "페스티벌 더 서브",
+        "mask": 1
+      },
+      {
+        "id": "5de5aa79-8961-432c-93de-29e7d18cffb5",
+        "name": "DMZ 피스트레인 뮤직 페스티벌",
+        "mask": 4
+      },
+      {
+        "id": "d7de58ef-f020-4881-b0a8-c371de24beed",
+        "name": "2027 퍼스트 뮤직 스테이션",
+        "mask": 8
+      },
+      {
+        "id": "e18668e7-7f67-4201-9705-85e0c0eca051",
+        "name": "대중음악언플러그드",
+        "mask": 8
+      },
+      {
+        "id": "b48cb224-34a1-4ee5-924b-edf5ea3eca21",
+        "name": "우주파 : 대동단결 페스타",
+        "mask": 8
+      },
+      {
+        "id": "5aeb9a14-99e0-4718-b080-16a838153fd6",
+        "name": "부산국제록페스티벌",
+        "mask": 8
+      },
+      {
+        "id": "b216e1b7-942d-4c65-bb99-2fd9c0c93192",
+        "name": "NOL 페스티벌",
+        "mask": 16
+      },
+      {
+        "id": "102cd141-7cc6-4d1a-b5b6-5fded77e0b50",
+        "name": "세종 보헤미안 뮤직 페스티벌",
+        "mask": 16
+      },
+      {
+        "id": "2d0623b8-4944-47ae-b2ab-1f702e462a25",
+        "name": "2026 경기인디뮤직페스티벌",
+        "mask": 16
+      },
+      {
+        "id": "f9b28a25-6613-4238-94cc-f802cc271821",
+        "name": "워터밤 서울",
+        "mask": 32
+      },
+      {
+        "id": "f6e5c25d-46d9-4505-91b9-ab0cfce667dd",
+        "name": "원웨이 페스티벌 2026",
+        "mask": 32
+      },
+      {
+        "id": "09a2a2f7-5426-44ba-916e-242b25f9243e",
+        "name": "스테핑스톤페스티벌",
+        "mask": 32
+      }
+    ]
+  },
+  {
+    "week": "2026-12-20",
+    "slug": "video-streaming-apps-ko",
+    "question": "가장 좋은 영상 스트리밍 앱은?",
+    "version": "7.2",
+    "models": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "GPT-6 Luna",
+      "Google AI Overviews",
+      "Naver AI Tab",
+      "Naver AI Briefing"
+    ],
+    "items": [
+      {
+        "id": "fb3ee194-cfd7-4ee9-8d6a-b197198f992b",
+        "name": "넷플릭스",
+        "mask": 63
+      },
+      {
+        "id": "09e94ade-d4dd-403d-b14f-9a73150765f4",
+        "name": "디즈니+",
+        "mask": 55
+      },
+      {
+        "id": "0fa0035e-fed2-4857-91a9-d897e7a8c03e",
+        "name": "TVING",
+        "mask": 55
+      },
+      {
+        "id": "d94ac39e-b1c1-47ed-8f6c-61e274665ae0",
+        "name": "쿠팡플레이",
+        "mask": 55
+      },
+      {
+        "id": "cc42e485-0bec-40b0-94d4-271b6a631c2a",
+        "name": "YouTube",
+        "mask": 43
+      },
+      {
+        "id": "a642e42d-42a2-41d0-b4fa-03b6c6458e8a",
+        "name": "Wavve",
+        "mask": 19
+      },
+      {
+        "id": "606cf192-15dc-4117-98f4-a120eef6d3d6",
+        "name": "Tubi",
+        "mask": 33
+      },
+      {
+        "id": "3e19d57a-6c50-4aad-9331-bc2c4d151f68",
+        "name": "Pluto TV",
+        "mask": 33
+      },
+      {
+        "id": "21c21ce5-8e95-4cb0-a441-a715be1dbffd",
+        "name": "왓챠",
+        "mask": 17
+      },
+      {
+        "id": "bb2b472e-7a68-4fc3-984a-3b73295d6532",
+        "name": "VLC Media Player",
+        "mask": 40
+      },
+      {
+        "id": "395206d8-af5d-4ba2-b9e5-f815d5d66d35",
+        "name": "Amazon Prime Video",
+        "mask": 1
+      },
+      {
+        "id": "a63f3934-a455-4831-a591-f0e4207d5c54",
+        "name": "HBO Max",
+        "mask": 1
+      },
+      {
+        "id": "a6f1ab88-87a5-43ba-9099-2d6c7aa2ec5d",
+        "name": "Hulu",
+        "mask": 1
+      },
+      {
+        "id": "64ffcd87-0b8b-4aee-917d-276b9ef0ec4b",
+        "name": "YouTube TV",
+        "mask": 1
+      },
+      {
+        "id": "d617918a-b9d3-4c14-aa1b-6bdb8f841b92",
+        "name": "Roku Channel",
+        "mask": 1
+      },
+      {
+        "id": "2fbf9a4b-0a27-4a01-9cb0-3b6c5dbbc7d5",
+        "name": "MX Player",
+        "mask": 8
+      },
+      {
+        "id": "fde17e8c-4cd4-47ce-bffb-27963a90983f",
+        "name": "Kodi",
+        "mask": 8
+      },
+      {
+        "id": "4f923b67-19a4-4f76-b6f5-a6d20f3b67cd",
+        "name": "구글 플레이",
+        "mask": 8
+      },
+      {
+        "id": "3ac0c5ca-f5e0-4a42-835b-ec0b5f32f402",
+        "name": "유튜브 키즈",
+        "mask": 32
+      },
+      {
+        "id": "395e1508-d680-405f-aa3f-be52e5bef04c",
+        "name": "Spotify",
+        "mask": 32
+      },
+      {
+        "id": "3351c980-9033-4a04-9c7b-b7406d9e0069",
+        "name": "Tidal",
+        "mask": 32
+      },
+      {
+        "id": "f18dceea-43f1-48df-aff2-41f1554c3a9c",
+        "name": "YouTube Music",
+        "mask": 32
+      },
+      {
+        "id": "1825189e-60b1-428f-872f-6930b9f900fe",
+        "name": "TikTok",
+        "mask": 32
+      },
+      {
+        "id": "5eebb54c-3c1c-4b21-a4fe-dfe160cd9d18",
+        "name": "럼블 (Rumble)",
+        "mask": 32
+      },
+      {
+        "id": "00d4f5db-2a78-4111-9f56-71a43d497907",
+        "name": "SOOP",
+        "mask": 32
+      },
+      {
+        "id": "e84ba47e-2bc9-40b8-90fa-2d2cbe6799d6",
+        "name": "PlayerXtreme Media Player",
+        "mask": 32
+      }
+    ]
+  }
+]

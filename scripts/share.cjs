@@ -3,11 +3,30 @@
 const {chromium}=require('playwright')
 const records=require('./edition-notes.json')
 const fs=require('node:fs'), path=require('node:path')
+const {pathToFileURL}=require('node:url')
 const root=path.join(__dirname,'../public')
 ;(async()=>{
   const browser=await chromium.launch({headless:true})
   try {
-    const page=await browser.newPage({viewport:{width:1200,height:630},javaScriptEnabled:false,locale:'ko-KR'})
+    const page=await browser.newPage({viewport:{width:1200,height:630},locale:'ko-KR'})
+    page.setDefaultTimeout(7000)
+    for(const name of ['index',...require('./pair-notes.json').map(r=>'q-'+r.slug)]){
+      await page.goto(pathToFileURL(path.join(root,name+'.html')).href)
+      await page.addStyleTag({content:`
+        .wrap{width:1096px}header .wrap{height:100px}.brand{font-size:36px}.hint{display:none}
+        header nav,.lead~*,footer,#return,noscript,#choices{display:none!important}
+        .lead{padding:64px 0}.challenge{grid-template-columns:1fr 495px;gap:0 30px}
+        h1{font-size:54px}body:not([data-theme=lead]) h1{font-size:40px}
+        .issue{font-size:23px;align-self:end}.issue b{margin-right:32px}
+        .slip>p,.stamp,.stamp a{font-size:20px}.clue span{font-size:21px}
+        .slip .stamp{margin-top:18px}.clue{min-height:296px}
+        header .wrap:after{content:'AI 답변을 읽는 연습';font-size:22px;font-weight:700;color:var(--leaf)}
+        .challenge:after{content:'GenRank.com  /  실측 기록';font:700 24px var(--body);color:var(--poppy)}
+      `})
+      await page.evaluate(async()=>{await document.fonts.ready})
+      await page.screenshot({path:path.join(root,'share-'+name+'.png')})
+    }
+    if(process.argv.includes('--practice-only'))return
     for (const r of records) {
       const html=fs.readFileSync(path.join(root,r.page+'.html'),'utf8')
       const symbol=html.match(/<symbol id="illustration"[\s\S]*?<\/symbol>/)[0]

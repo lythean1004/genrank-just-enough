@@ -1,6 +1,6 @@
 'use strict'
 // Keep drafts in this tab only. A change of week, question or data source resets the sheet.
-function initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSelect,fetchEdition,showCard}) {
+function initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSelect,fetchEdition,showCard,cite}) {
   const dialog=$('desk'), input=$('deskInput'), form=$('deskForm'), result=$('deskResults')
   let sheet=null, original=null, generation=0
   const labels={accept:'수량 일치',reject:'수정 필요',hold:'확인 보류'}
@@ -70,6 +70,7 @@ function initWorksheet({state,$,textElement,enterHeadline,currentDraft,copyOrSel
       const {parsed:p,stats:t,report:r}=row
       const name=row.metric+' '+(t.valid?t.yes+'/'+t.valid:'판독 불가')
       top.append(textElement('span',name,'rowMetric'))
+      if (r.link) top.append(cite(r.link,'원문'))
       title.replaceChildren(row.text.slice(0,p.offset),textElement('mark',p.raw),row.text.slice(p.offset+p.raw.length))
       if (row.status==='reject') {
         const corrected=textElement('p','','rowCorrection')

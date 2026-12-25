@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url'
 // Pin editorial subjects and dates, never the measured values. The input is
 // private. Retain only the evidence that appears in the published corrections.
 const cases=[
-  ['index',0,'인천 펜타포트 락 페스티벌','2026-12-13','first'],
+  ['pentaport',0,'인천 펜타포트 락 페스티벌','2026-12-13','first'],
   ['seoul-jazz',0,'서울재즈페스티벌','2026-12-20','first'],
   ['coupang-play',1,'쿠팡플레이','2026-12-20','any'],
   ['omniscient-reader',2,'전지적 독자 시점 (웹소설)','2026-12-20','first']

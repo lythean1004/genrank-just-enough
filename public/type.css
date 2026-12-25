@@ -1,0 +1,12 @@
+@font-face{font-family:"Noto Serif KR";src:url(serif.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Noto Sans KR";src:url(sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(numbers.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{
+ --display:"Noto Serif KR","AppleMyungjo",Batang,serif;
+ --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ --numbers:"Newsreader",Georgia,serif;
+ --cream:#faf7ee;--midnight:#162f3b;--leaf:#006856;--poppy:#b93623;--rule:#c7cbc3;--sheet:#fffdf7;
+}
+body{font-family:var(--body);color:var(--midnight);background-color:var(--cream);-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid #1772c5;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
